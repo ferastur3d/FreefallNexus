@@ -1,0 +1,3 @@
+Aqui se guardan la base de datos (nexus.db), la configuracion, la clave de cifrado,
+las copias de seguridad del IDE y las capturas. No la borres: son tus datos.
+Para migrar desde Nexus 0.3 copia aqui el contenido de su carpeta data.

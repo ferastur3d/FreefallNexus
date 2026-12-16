@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freefall Nexus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22 fill=%22%2322d3ee%22%3E%E2%97%88%3C/text%3E%3C/svg%3E">
+<!-- Todo se sirve en local (carpeta vendor): funciona sin Internet. -->
+<link rel="stylesheet" href="/static/vendor/datatables/dataTables.dataTables.min.css">
+<link rel="stylesheet" href="/static/vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" title="Panel de control">
+    <span class="brand-mark">◈</span><span class="brand-text">FREEFALL<b>NEXUS</b></span>
+  </a>
+  <!-- Navegación principal: una sola fila horizontal, sin menús laterales que se descoloquen. -->
+  <nav class="nav" id="nav">
+    <a href="#/" data-zone="">Panel</a>
+    <a href="#/projects" data-zone="projects">Proyectos</a>
+    <a href="#/tasks" data-zone="tasks">Tareas</a>
+    <a href="#/notes" data-zone="notes">Notas</a>
+    <a href="#/findings" data-zone="findings">Hallazgos</a>
+    <a href="#/reports" data-zone="reports">Informes</a>
+    <a href="#/results" data-zone="results">Resultados</a>
+    <a href="#/operations" data-zone="operations">Operaciones</a>
+    <a href="#/pc" data-zone="pc">Control PC</a>
+    <a href="#/freefall" data-zone="freefall">Freefall</a>
+    <div class="nav-more" tabindex="0">
+      <span>Sistema ▾</span>
+      <div class="nav-menu">
+        <a href="#/ai" data-zone="ai">IA · proveedores y claves</a>
+        <a href="#/ai?tab=cascadas" data-zone="ai">IA · cascadas por tipo</a>
+        <a href="#/models" data-zone="models">Modelos IA</a>
+        <a href="#/folders" data-zone="folders">Carpetas del sistema</a>
+        <a href="#/agents" data-zone="agents">Agentes</a>
+        <a href="#/skills" data-zone="skills">Habilidades</a>
+        <a href="#/packages" data-zone="packages">Paquetes</a>
+        <a href="#/team" data-zone="team">Equipo e invitaciones</a>
+        <a href="#/settings" data-zone="settings">Ajustes e idioma</a>
+      </div>
+    </div>
+  </nav>
+  <div class="top-status" id="topStatus"></div>
+  <select id="langSwitch" class="lang-switch" title="Idioma" aria-label="Idioma"></select>
+</header>
+
+<main id="view" class="view"></main>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toasts"></div>
+
+<script src="/static/vendor/jquery.min.js"></script>
+<script src="/static/vendor/datatables/dataTables.min.js"></script>
+<script src="/static/vendor/codemirror/codemirror.js"></script>
+<script src="/static/vendor/codemirror/addon/matchbrackets.js"></script>
+<script src="/static/vendor/codemirror/addon/closebrackets.js"></script>
+<script src="/static/vendor/codemirror/addon/searchcursor.js"></script>
+<script src="/static/vendor/codemirror/addon/active-line.js"></script>
+<script src="/static/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="/static/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="/static/vendor/codemirror/mode/css/css.js"></script>
+<script src="/static/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="/static/vendor/codemirror/mode/clike/clike.js"></script>
+<script src="/static/vendor/codemirror/mode/php/php.js"></script>
+<script src="/static/vendor/codemirror/mode/python/python.js"></script>
+<script src="/static/vendor/codemirror/mode/sql/sql.js"></script>
+<script src="/static/vendor/codemirror/mode/markdown/markdown.js"></script>
+<script src="/static/vendor/codemirror/mode/shell/shell.js"></script>
+<script src="/static/vendor/codemirror/mode/powershell/powershell.js"></script>
+<script src="/static/vendor/codemirror/mode/yaml/yaml.js"></script>
+<script src="/static/vendor/codemirror/mode/toml/toml.js"></script>
+<script src="/static/vendor/codemirror/mode/properties/properties.js"></script>
+<!-- Aplicación: un módulo por zona, todos cuelgan del objeto global NX. -->
+<script src="/static/js/core.js"></script>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/projects.js"></script>
+<script src="/static/js/ide.js"></script>
+<script src="/static/js/zones.js"></script>
+<script src="/static/js/pc.js"></script>
+<script src="/static/js/v12.js"></script>
+<script src="/static/js/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Carpeta de trabajo por defecto de los comandos que lanza el copiloto.

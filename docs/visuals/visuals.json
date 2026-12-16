@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "project": "Freefall Nexus",
+  "tagline": "Puesto de mando local para controlar tu PC con IA: proyectos, tareas, agentes y Freefall, todo con confirmación",
+  "diagrams": [
+    {
+      "type": "overview",
+      "title": "Cómo fluye una petición",
+      "nodes": [
+        {
+          "id": "chat",
+          "label": "Pides algo en el chat",
+          "detail": "El panel envía tu mensaje con la cabecera X-Nexus; ninguna otra web puede imitarla.",
+          "evidence": [
+            {
+              "path": "web/js/core.js",
+              "start": 46,
+              "end": 52
+            }
+          ]
+        },
+        {
+          "id": "guard",
+          "label": "Guardia de la API",
+          "detail": "Host conocido, mismo origen y X-Nexus; en modo equipo, además sesión, rol y proyecto.",
+          "evidence": [
+            {
+              "path": "nexus/app.py",
+              "start": 176,
+              "end": 188
+            }
+          ]
+        },
+        {
+          "id": "copilot",
+          "label": "Copiloto propone acciones",
+          "detail": "El modelo responde en JSON (html, archivos, registros, tareas de agentes); cada cosa se convierte en una acción con riesgo.",
+          "evidence": [
+            {
+              "path": "nexus/copilot.py",
+              "start": 416,
+              "end": 420
+            },
+            {
+              "path": "nexus/copilot.py",
+              "start": 220,
+              "end": 227
+            }
+          ]
+        },
+        {
+          "id": "approve",
+          "label": "Tú apruebas lo delicado",
+          "detail": "Lectura se ejecuta sola; riesgo alto siempre espera a Aprobar y ejecutar.",
+          "evidence": [
+            {
+              "path": "nexus/copilot.py",
+              "start": 486,
+              "end": 492
+            },
+            {
+              "path": "nexus/copilot.py",
+              "start": 234,
+              "end": 237
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "label": "Se ejecuta y queda registrado",
+          "detail": "Queda en Operaciones; al aprobar, el agente sigue solo con el siguiente paso.",
+          "evidence": [
+            {
+              "path": "nexus/copilot.py",
+              "start": 245,
+              "end": 252
+            },
+            {
+              "path": "nexus/app.py",
+              "start": 1223,
+              "end": 1229
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "architecture",
+      "title": "Piezas de la aplicación",
+      "nodes": [
+        {
+          "id": "spa",
+          "label": "Interfaz SPA",
+          "detail": "jQuery + DataTables + CodeMirror, sin internet. Lista → ficha en cada zona.",
+          "evidence": [
+            {
+              "path": "web/js/core.js",
+              "start": 46,
+              "end": 52
+            }
+          ]
+        },
+        {
+          "id": "api",
+          "label": "API FastAPI",
+          "detail": "Zonas, IDE, equipo y guardia de seguridad en el puerto 8790.",
+          "evidence": [
+            {
+              "path": "nexus/app.py",
+              "start": 176,
+              "end": 188
+            }
+          ]
+        },
+        {
+          "id": "copilot",
+          "label": "Copiloto y agentes",
+          "detail": "Protocolo JSON de acciones y agentes del IDE con borradores.",
+          "evidence": [
+            {
+              "path": "nexus/copilot.py",
+              "start": 454,
+              "end": 460
+            }
+          ]
+        },
+        {
+          "id": "pc",
+          "label": "Control del PC",
+          "detail": "PowerShell/cmd, procesos, ventanas UIA y archivos con copia.",
+          "evidence": [
+            {
+              "path": "nexus/pccontrol.py",
+              "start": 55,
+              "end": 60
+            }
+          ]
+        },
+        {
+          "id": "freefall",
+          "label": "Motor Freefall",
+          "detail": "Subproceso python -P -m freefall: simulación o modo real.",
+          "evidence": [
+            {
+              "path": "nexus/freefall_bridge.py",
+              "start": 46,
+              "end": 49
+            }
+          ]
+        },
+        {
+          "id": "db",
+          "label": "SQLite (WAL)",
+          "detail": "Proyectos, tareas, hallazgos, operaciones y equipo en data/nexus.db.",
+          "evidence": [
+            {
+              "path": "nexus/db.py",
+              "start": 17,
+              "end": 19
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "from": "spa",
+          "to": "api"
+        },
+        {
+          "from": "api",
+          "to": "copilot"
+        },
+        {
+          "from": "api",
+          "to": "db"
+        },
+        {
+          "from": "copilot",
+          "to": "pc"
+        },
+        {
+          "from": "copilot",
+          "to": "freefall"
+        }
+      ]
+    },
+    {
+      "type": "quickstart",
+      "title": "En marcha en Windows",
+      "nodes": [
+        {
+          "id": "install",
+          "label": "Instalar",
+          "detail": "Crea .venv con Python 3.13/3.12, instala Nexus, Freefall y el control de escritorio.",
+          "command": "install.bat",
+          "evidence": [
+            {
+              "path": "install.bat",
+              "start": 19,
+              "end": 28
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "label": "Arrancar",
+          "detail": "Abre el panel en el navegador.",
+          "command": "start.bat",
+          "evidence": [
+            {
+              "path": "start.bat",
+              "start": 1,
+              "end": 6
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "label": "Usar",
+          "detail": "Solo desde este PC; para la red local usa start_network.bat y el modo equipo.",
+          "command": "http://127.0.0.1:8790",
+          "evidence": [
+            {
+              "path": "launcher.py",
+              "start": 1,
+              "end": 8
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "label": "Comprobar",
+          "detail": "Pruebas de API, seguridad y regresión.",
+          "command": "run_tests.bat",
+          "evidence": [
+            {
+              "path": "run_tests.bat",
+              "start": 1,
+              "end": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

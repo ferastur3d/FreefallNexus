@@ -1,0 +1,5 @@
+# Control del escritorio de Windows (ventanas, controles UI Automation, teclado y ratón, capturas)
+pyautogui==0.9.54
+pygetwindow==0.0.9
+pywinauto==0.6.9
+mss==10.2.0

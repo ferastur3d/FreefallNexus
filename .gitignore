@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/*
+!data/LEEME.txt
+workspace/*
+!workspace/LEEME.txt
+*.egg-info/
+.pytest_cache/

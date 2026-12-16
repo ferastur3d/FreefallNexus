@@ -1,0 +1,11 @@
+# Freefall Nexus 1.0 · dependencias del servidor (versiones fijadas y compatibles con Freefall 0.2.0)
+fastapi==0.168.1
+starlette==1.10.0
+uvicorn==0.57.0
+httpx==0.29.0
+pydantic==2.14.4
+python-multipart==0.0.34
+cryptography==51.0.1
+psutil==7.2.2
+# Pruebas (opcional)
+pytest==9.2.0
