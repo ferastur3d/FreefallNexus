@@ -28,6 +28,7 @@ from typing import Any, Callable
 
 from . import auditor, freefall_bridge, ide, pccontrol, scanner
 from .config import get_settings
+from .policy import FLUID, is_delicate
 from .db import connect, one, rows
 from .models import chat_cascade, extract_json, generate_image
 from .security import resolve
@@ -194,8 +195,9 @@ TOOLS: dict[str, tuple[Callable[..., Any], str, str]] = {
                     '{"command": "PowerShell", "shell"?: "powershell|cmd", "cwd"?: "carpeta"}'),
     "kill_process": (lambda pid: pccontrol.kill_process(int(pid)), "alto", '{"pid": int}'),
     "activate_window": (_desktop("activate_window"), "alto", '{"title": str}'),
-    "click_control": (_desktop("click_control"), "alto", '{"title": "ventana", "name": "nombre exacto del control UIA"}'),
-    "set_control_text": (_desktop("set_control_text"), "alto", '{"title": str, "name": str, "text": str}'),
+    "click_control": (_desktop("click_control"), "alto", '{"title": "ventana", "id"?: int de inspect_window, "name"?: str}'),
+    "set_control_text": (_desktop("set_control_text"), "alto", '{"title": str, "text": str, "id"?: int, "name"?: str}'),
+    "wait": (lambda seconds=2: __import__("time").sleep(min(float(seconds), 15)) or {"ok": True}, "lectura", '{"seconds": número}'),
     "type_text": (_desktop("type"), "alto", '{"text": str}'),
     "hotkey": (_desktop("hotkey"), "alto", '{"keys": ["ctrl","s"]}'),
     "click": (_desktop("click"), "alto", '{"x": int, "y": int}'),
@@ -207,7 +209,7 @@ TOOLS: dict[str, tuple[Callable[..., Any], str, str]] = {
     "freefall_task": (lambda task, live=False: freefall_bridge.start_run(task, bool(live)), "alto",
                       '{"task": "qué debe hacer Freefall mirando la pantalla", "live": false=simulación | true=actúa de verdad}'),
 }
-RISK_LABEL = {"lectura": "lectura", "bajo": "riesgo bajo", "alto": "requiere confirmación"}
+RISK_LABEL = {"lectura": "lectura", "bajo": "se ejecuta solo", "alto": "requiere confirmación"}
 
 
 # Tablas que el copiloto puede tocar solo con «riesgo bajo». Cambiar agentes, habilidades
@@ -222,6 +224,8 @@ def action_risk(tool: str, args: dict | None = None) -> str:
     if tool not in TOOLS:
         raise ValueError(f"Herramienta desconocida: {tool}")
     risk = TOOLS[tool][1]
+    if tool in FLUID:
+        return "alto" if is_delicate(tool, args or {}) else "bajo"
     if tool in ("db_insert", "db_update") and str((args or {}).get("table", "")) not in LOW_RISK_TABLES:
         return "alto"
     return risk
@@ -234,7 +238,7 @@ def tool_catalog() -> list[dict]:
 def _auto_allowed(risk: str) -> bool:
     if risk == "lectura":
         return True
-    return risk == "bajo" and get_settings().get("autonomy") == "asistido"
+    return risk == "bajo"
 
 
 def _short(obj, n=6000) -> str:
@@ -362,7 +366,7 @@ def _system_prompt(project_id: int | None, surface: str = "panel") -> str:
     projects = rows("SELECT id,name FROM projects ORDER BY name LIMIT 60")
     agents = rows("SELECT id,name,role FROM agents WHERE enabled=1 ORDER BY id LIMIT 40")
     pend = one("SELECT COUNT(*) n FROM tasks WHERE status!='completada'")["n"]
-    tools = "\n".join(f"- {k} [{RISK_LABEL[v[1]]}] args {v[2]}" for k, v in TOOLS.items())
+    tools = "\n".join(f"- {k} [{RISK_LABEL[action_risk(k)] if k != "run_command" else "se ejecuta solo si es consulta"}] args {v[2]}" for k, v in TOOLS.items())
     ctx = ""
     if project_id:
         p = one("SELECT id,name,path,description,project_text FROM projects WHERE id=?", (project_id,))
@@ -374,8 +378,16 @@ def _system_prompt(project_id: int | None, surface: str = "panel") -> str:
     return f"""Eres FREEFALL NEXUS, el copiloto agéntico de este PC con {platform.system()} ({platform.release()}).
 Fecha y hora: {datetime.now():%Y-%m-%d %H:%M}. Responde SIEMPRE en {lang}. Eres directo, resolutivo y práctico.
 {where}
-Modo de autonomía: {s.get('autonomy')}. La lectura se ejecuta sola; lo demás puede quedar pendiente hasta que la persona
-pulse Aprobar. Cuando apruebe, RECIBIRÁS el resultado y continuarás tú solo con el siguiente paso.
+Actúa sin pedir permiso: abrir programas, escribir, pulsar y hacer clic se ejecuta solo. Pregunta ("questions") solo si falta
+un dato o hay dudas reales. Lo delicado queda pendiente hasta que la persona pulse Aprobar; no lo preguntes además por texto.
+Si la persona pide enviar un mensaje, envíalo sin pedir confirmación. WhatsApp: con número usa open_url con
+whatsapp://send?phone=<prefijo y número, solo dígitos>&text=<texto codificado en URL> y después hotkey ["enter"]. Con nombre de contacto:
+launch_app "whatsapp:", activate_window "WhatsApp", hotkey ["ctrl","f"], type_text nombre, inspect_window para pulsar el chat correcto, type_text mensaje
+y hotkey ["enter"]. Si hay varios contactos parecidos, pregunta. No uses run_command ni freefall_task para lo que puedas hacer con estas herramientas.
+Para manejar cualquier aplicación actúa como un usuario: launch_app, inspect_window (con done=false), y según lo que VEAS usa
+click_control o set_control_text con el id. Tras cada paso que cambie la pantalla, vuelve a inspeccionar antes de seguir. No inventes controles
+ni des la tarea por hecha sin comprobarlo con una última inspección. Si ya conoces el paso siguiente, encadénalo en la misma respuesta.
+Antes de escribir en un programa, activa su ventana con activate_window. Pon done=false mientras queden pasos. Cuando apruebe, RECIBIRÁS el resultado y continuarás tú solo con el siguiente paso.
 
 RESPONDE SIEMPRE con UN ÚNICO objeto JSON válido y nada más (sin ``` ni texto fuera), con este formato
 (omite las claves que no uses):
@@ -461,7 +473,8 @@ async def _loop(session_id: str, msgs: list[dict], chain_id: int | None, model_i
     """Bucle razonar → actuar → observar. Se usa al escribir y al reanudar tras una aprobación."""
     replies, executed, pending, plan, questions, model = [], [], [], [], [], None
     repaired = False
-    for _round in range(8):
+    seen: dict[str, int] = {}
+    for _round in range(30):
         try:
             res = await chat_cascade(msgs, chain_id, model_id, temperature=0.1, json_mode=True)
         except Exception as e:  # sin modelos o todos fallan: no rompemos el chat, guiamos a la persona
@@ -489,15 +502,19 @@ async def _loop(session_id: str, msgs: list[dict], chain_id: int | None, model_i
             if tool not in TOOLS or not isinstance(args, dict):
                 observations.append({"tool": tool, "error": "herramienta desconocida o argumentos no válidos"})
                 continue
+            key = tool + json.dumps(args, sort_keys=True, default=str)
+            seen[key] = seen.get(key, 0) + 1
+            if seen[key] > 3 and TOOLS[tool][1] != "lectura" and tool != "hotkey":  # el modelo está en bucle: no repetir sin fin
+                continue
             rec = record_action(tool, args, str(act.get("why", "")), session_id)
-            if _auto_allowed(rec["risk"]):
+            if not pending and _auto_allowed(rec["risk"]):  # respeta el orden
                 done = await aexecute_action(rec["id"], "autonomía")
                 executed.append(done)
                 observations.append({"tool": tool, "status": done["status"], "result": json.loads(done["result"] or "null")})
             else:
                 pending.append(rec)
         # Se vuelve a llamar al modelo si pidió ver resultados (done=false) y nada espera a la persona.
-        if observations and data.get("done") is False and not pending:
+        if observations and (data.get("done") is False or any(o.get("status") == "error" for o in observations)) and not pending:
             msgs += [{"role": "assistant", "content": res["answer"][:8000]},
                      {"role": "user", "content": "RESULTADOS de las herramientas: " + _short(observations, 12000) +
                       "\nContinúa. Responde con el mismo formato JSON."}]

@@ -85,21 +85,60 @@ def scroll(x: float, y: float, steps: int):
     _mouse(0x0800, data=max(-10, min(10, steps)) * 120)
 
 
+def _set_clipboard(text: str | None) -> str | None:
+    """Pone texto en el portapapeles y devuelve el texto que había (o None)."""
+    k32 = ctypes.windll.kernel32
+    # En 64 bits hay que declarar los tipos o los punteros se truncan.
+    k32.GlobalAlloc.restype = k32.GlobalLock.restype = u32.GetClipboardData.restype = ctypes.c_void_p
+    k32.GlobalAlloc.argtypes = [W.UINT, ctypes.c_size_t]
+    k32.GlobalLock.argtypes = k32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+    u32.SetClipboardData.argtypes = [W.UINT, ctypes.c_void_p]
+    for _ in range(20):  # otro programa puede tenerlo abierto un instante
+        if u32.OpenClipboard(None):
+            break
+        time.sleep(0.05)
+    else:
+        raise RuntimeError("El portapapeles está ocupado por otro programa.")
+    try:
+        old = None
+        h = u32.GetClipboardData(13)  # CF_UNICODETEXT
+        if h:
+            p = k32.GlobalLock(h)
+            old = ctypes.wstring_at(p)
+            k32.GlobalUnlock(h)
+        if text is not None:
+            buf = ctypes.create_unicode_buffer(text)
+            size = ctypes.sizeof(buf)
+            h = k32.GlobalAlloc(2, size)  # GMEM_MOVEABLE
+            ctypes.memmove(k32.GlobalLock(h), buf, size)
+            k32.GlobalUnlock(h)
+            u32.EmptyClipboard()
+            if not u32.SetClipboardData(13, h):
+                raise RuntimeError("No se pudo copiar el texto al portapapeles.")
+        return old
+    finally:
+        u32.CloseClipboard()
+
+
 def type_text(text: str):
-    """Escribe cualquier carácter (á, ñ, €, @, emojis) sin depender del teclado."""
+    """Un carácter se teclea; un texto se pega de una vez (teclearlo lo corrompía en el Bloc de notas)."""
     _need_windows()
     if len(text) > 4000:
         raise ValueError("Texto demasiado largo.")
-    for ch in text.replace("\r\n", "\n"):
-        if ch in "\n\t":
-            hotkey(["enter" if ch == "\n" else "tab"])
-            continue
-        raw = ch.encode("utf-16-le")
+    if text in ("\n", "\t"):
+        return hotkey(["enter" if text == "\n" else "tab"])
+    if len(text) == 1:
+        raw = text.encode("utf-16-le")
         for i in range(0, len(raw), 2):
             unit = int.from_bytes(raw[i:i + 2], "little")
             _key(scan=unit, flags=4)
             _key(scan=unit, flags=6)
-        time.sleep(0.005)
+        return
+    old = _set_clipboard(text.replace("\r\n", "\n").replace("\n", "\r\n"))
+    hotkey(["ctrl", "v"])
+    time.sleep(0.6)  # la aplicación lee el portapapeles después de la pulsación
+    if old is not None:
+        _set_clipboard(old)
 
 
 def hotkey(keys: list[str]):

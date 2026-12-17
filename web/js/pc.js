@@ -10,7 +10,8 @@
 
   /** Ejecuta una herramienta del copiloto con confirmación previa. Devuelve la operación registrada. */
   NX.runTool = async (tool, args, { title, html, reason, source = "control-pc", skipConfirm = false } = {}) => {
-    if (!skipConfirm) {
+    const fluid = ["launch_app", "open_path", "open_url", "type_text", "hotkey", "click", "activate_window", "click_control", "set_control_text"];
+    if (!skipConfirm && !fluid.includes(tool)) {
       const ok = await NX.confirm({ title: title || "Confirmar acción en el PC", ok: "Sí, ejecutar",
         html: (html || `<div class="warnbox">Se ejecutará <b>${esc(tool)}</b> en este ordenador.</div>`) + `<pre class="log" style="margin-top:10px">${esc(JSON.stringify(args, null, 2))}</pre>` });
       if (!ok) return null;

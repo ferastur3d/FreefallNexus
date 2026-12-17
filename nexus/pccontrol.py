@@ -18,7 +18,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from . import remote
+from . import remote, ui
 from .config import CAPTURES, WORKSPACE, get_settings
 
 IS_WIN = platform.system() == "Windows"
@@ -91,6 +91,10 @@ def open_target(target: str) -> dict:
     if re.match(r"^https?://", target, re.I):
         webbrowser.open(target)
         return {"opened": target, "kind": "url"}
+    if IS_WIN and target.lower().startswith("whatsapp:"):
+        os.startfile(target)  # abre la app de WhatsApp en el chat indicado
+        time.sleep(3)
+        return {"opened": target, "kind": "app"}
     p = Path(os.path.expandvars(os.path.expanduser(target)))
     if not p.exists():
         raise ValueError("No existe esa ruta.")
@@ -116,6 +120,7 @@ def launch_app(app: str, args: str = "") -> dict:
         res = run_command(cmd, "powershell", timeout=20)
         if res.get("exit_code") != 0:
             raise RuntimeError(f"No se pudo abrir «{app}»: {res.get('stderr', '')[:400]}")
+        time.sleep(1.5)  # deja que la ventana aparezca antes de escribir en ella
         return res
     exe = shutil.which(app) or app
     subprocess.Popen([exe] + (args.split() if args else []))
@@ -303,6 +308,8 @@ def _find_window(title: str):
 def inspect_window(title: str | None = None, limit: int = 150) -> dict:
     if not IS_WIN:
         raise RuntimeError("La inspección UIA requiere Windows.")
+    if title:
+        return ui.inspect(title)
     from pywinauto import Desktop
     target = _find_window(title) if title else None
     if target is None:
@@ -340,6 +347,11 @@ def desktop_action(action: str, payload: dict) -> dict:
         raise RuntimeError("El control de escritorio solo está habilitado en Windows.")
     import pyautogui
     pyautogui.FAILSAFE = True  # mover el ratón a una esquina aborta
+    args = (str(payload.get("title", "")),)
+    if action == "click_control":
+        return ui.click(*args, str(payload.get("name", "")), payload.get("id"))
+    if action == "set_control_text":
+        return ui.set_text(*args, str(payload.get("text", "")), str(payload.get("name", "")), payload.get("id"))
     if action == "activate_window":
         w = _find_window(str(payload.get("title", "")))
         if not w:
