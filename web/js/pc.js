@@ -30,7 +30,7 @@
     NX.view(`<div class="page-head"><div><div class="crumb"><a href="#/">Panel</a> / Control PC</div>
       <h1><span style="color:var(--cyan)">⌘</span> Control del PC</h1><div class="muted small">${esc(st.os)}</div></div><div class="spacer"></div>
       ${st.supported ? `<span class="badge ok">Escritorio: ${esc(st.backend)}</span>` : `<span class="badge warn" title="${esc(st.message || "")}">Escritorio no disponible</span>`}
-      <a class="btn" href="#/operations">Registro de operaciones</a><a class="btn primary" href="#/freefall">◉ Freefall</a></div>
+      <a class="btn primary" href="/static/remote.html" target="_blank">🖱 Control remoto</a><a class="btn" href="#/operations">Registro de operaciones</a><a class="btn primary" href="#/freefall">◉ Freefall</a></div>
       ${st.supported ? "" : `<div class="warnbox" style="margin-bottom:14px">${esc(st.message || "")}</div>`}
       <nav class="tabs">${PC_TABS.map(([k, l]) => `<a href="#/pc?tab=${k}" class="${k === tab ? "active" : ""}">${l}</a>`).join("")}</nav><div id="pcTab"></div>`);
     await PC[tab]($("#pcTab"), st);

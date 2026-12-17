@@ -290,10 +290,16 @@ async def aexecute_action(action_id: int, approved_by: str = "local") -> dict:
     with connect() as c:
         c.execute("UPDATE actions SET status='ejecutando' WHERE id=?", (action_id,))
     try:
-        result = fn(**args)
+        if a["tool"] in ("run_command", "launch_app"):
+            result = await asyncio.to_thread(fn, **args)  # no congela el servidor
+        else:
+            result = fn(**args)
         if inspect.isawaitable(result):
             result = await result
         status = "hecho"
+        if a["tool"] == "run_command" and result.get("exit_code") != 0:
+            status = "error"
+            result["error"] = (result.get("stderr") or "El comando falló.")[:600]
     except TypeError as e:
         result, status = {"error": f"Argumentos no válidos: {e}"}, "error"
     except Exception as e:

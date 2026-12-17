@@ -18,12 +18,13 @@ import time
 import webbrowser
 from pathlib import Path
 
+from . import remote
 from .config import CAPTURES, WORKSPACE, get_settings
 
 IS_WIN = platform.system() == "Windows"
 
 BLOCKED_COMMANDS = [
-    r"\bformat(\.com)?\s+[a-z]:", r"\bdiskpart\b", r"\bbcdedit\b", r"\bcipher\s+/w", r"\bvssadmin\s+delete",
+    r"(?<![-\w])format(\.com)?\s+[a-z]:", r"\bformat-volume\b", r"\bdiskpart\b", r"\bbcdedit\b", r"\bcipher\s+/w", r"\bvssadmin\s+delete",
     r"\bwbadmin\s+delete", r"\bremove-item\b[^|]*-recurse[^|]*\b[a-z]:\\\s*(['\"]|$|\s)", r"\brd\s+/s\s+/q\s+[a-z]:\\\s*$",
     r"\bdel\s+/[fsq].*\s+[a-z]:\\\*", r"\breg\s+delete\s+hk(lm|cr)", r"\bclear-disk\b", r"\binitialize-disk\b",
     r"\bset-mppreference\b.*disable", r"\bnetsh\s+advfirewall\s+set\s+\w+\s+state\s+off", r"\brm\s+-rf\s+/(\s|$)",
@@ -109,10 +110,13 @@ def launch_app(app: str, args: str = "") -> dict:
     check_command(app + " " + args)
     if IS_WIN:
         # Start-Process resuelve nombres como notepad, calc, code, excel o rutas .exe/.lnk.
-        cmd = f"Start-Process -FilePath '{app.replace(chr(39), '')}'"
+        cmd = f"Start-Process -FilePath '{app.replace(chr(39), chr(39) * 2)}' -ErrorAction Stop"
         if args:
-            cmd += f" -ArgumentList '{args.replace(chr(39), '')}'"
-        return run_command(cmd, "powershell", timeout=20)
+            cmd += f" -ArgumentList '{args.replace(chr(39), chr(39) * 2)}'"
+        res = run_command(cmd, "powershell", timeout=20)
+        if res.get("exit_code") != 0:
+            raise RuntimeError(f"No se pudo abrir «{app}»: {res.get('stderr', '')[:400]}")
+        return res
     exe = shutil.which(app) or app
     subprocess.Popen([exe] + (args.split() if args else []))
     return {"launched": exe}
@@ -369,7 +373,7 @@ def desktop_action(action: str, payload: dict) -> dict:
         text = str(payload.get("text", ""))
         if len(text) > 4000:
             raise ValueError("Texto demasiado largo.")
-        pyautogui.write(text, interval=0.01)
+        remote.type_text(text)  # pyautogui se saltaba á, ñ, €…
         return {"ok": True, "characters": len(text)}
     if action == "hotkey":
         keys = [str(k).lower() for k in payload.get("keys", [])]

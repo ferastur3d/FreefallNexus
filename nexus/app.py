@@ -16,10 +16,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import Response, FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import agents as agents_mod
+from . import remote
 from . import auditor, copilot, diagnose, freefall_bridge, ide, packages, pccontrol, scanner
 from .auth import ROLES, authenticate, create_user, issue_token, verify_password
 from .config import CAPTURES, VERSION, encrypt_secret, get_settings, save_settings
@@ -1305,6 +1306,22 @@ def pc_inspect(title: str = ""):
 def pc_screenshot():
     try:
         return pccontrol.screenshot()
+    except Exception as e:
+        _err(e)
+
+
+@app.get("/api/pc/frame")
+def pc_frame():
+    try:
+        return Response(remote.frame(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except Exception as e:
+        _err(e)
+
+
+@app.post("/api/pc/input")
+def pc_input(data: dict = Body(...)):
+    try:
+        return remote.handle(data)
     except Exception as e:
         _err(e)
 
