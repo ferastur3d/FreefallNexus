@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freefall Nexus — Manual oficial (ES / EN)</title>
+  <meta name="description" content="Manual oficial en español e inglés de Freefall Nexus: instalación, configuración de IA, control del PC, control remoto, proyectos, IDE, confirmaciones y seguridad." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --accent-border: #bae6fd;
+      --code-bg: #0f172a;
+      --code-surface: #1e293b;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --ok-dot: #10b981;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --warn-dot: #f59e0b;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
+      --danger-text: #9f1239;
+      --danger-dot: #e11d48;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 28px -10px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 24px 60px -15px rgba(15, 23, 42, 0.25);
+      --topbar-bg: rgba(248, 250, 252, 0.86);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-subtle: #172033;
+      --surface-hover: #1f2b42;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-border: rgba(56, 189, 248, 0.3);
+      --code-bg: #06090f;
+      --code-surface: #0f172a;
+      --code-text: #e2e8f0;
+      --code-muted: #64748b;
+      --ok-bg: rgba(16, 185, 129, 0.1);
+      --ok-border: rgba(16, 185, 129, 0.28);
+      --ok-text: #6ee7b7;
+      --ok-dot: #34d399;
+      --warn-bg: rgba(245, 158, 11, 0.1);
+      --warn-border: rgba(245, 158, 11, 0.28);
+      --warn-text: #fcd34d;
+      --warn-dot: #fbbf24;
+      --danger-bg: rgba(244, 63, 94, 0.11);
+      --danger-border: rgba(244, 63, 94, 0.3);
+      --danger-text: #fda4af;
+      --danger-dot: #fb7185;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 28px 70px -15px rgba(0, 0, 0, 0.78);
+      --topbar-bg: rgba(11, 15, 23, 0.84);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Reading progress bar */
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #0ea5e9, #38bdf8);
+      z-index: 90;
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 60px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Layout Shell */
+    .docs-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 210px;
+      gap: 0;
+    }
+
+    @media (max-width: 1240px) {
+      .docs-shell {
+        grid-template-columns: 250px minmax(0, 1fr);
+      }
+      .right-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .docs-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-desktop {
+        display: none;
+      }
+    }
+
+    .sidebar-sticky {
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+      padding: 24px 16px 40px;
+    }
+
+    .right-toc-sticky {
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+      padding: 28px 18px 40px 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .nav-link.active .nav-dot {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+
+    .toc-link {
+      display: block;
+      padding: 4px 0 4px 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-left: 2px solid var(--border);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .toc-link:hover {
+      color: var(--text);
+    }
+
+    .toc-link.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Surfaces & Cards */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    /* Inline code */
+    code.inline {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.83em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* Code blocks */
+    .code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--code-surface);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 0.75rem;
+      color: var(--code-muted);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .copy-btn.copied {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Screenshot figures */
+    .shot-figure {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .shot-figure:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .shot-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: var(--surface-subtle);
+      cursor: zoom-in;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shot-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.28s ease;
+    }
+
+    .shot-btn.shot-hero img {
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .shot-btn:hover img {
+      transform: scale(1.015);
+    }
+
+    .shot-zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+    }
+
+    .shot-btn:hover .shot-zoom-hint,
+    .shot-btn:focus-visible .shot-zoom-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .shot-caption {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Callouts */
+    .callout-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      border-radius: 10px;
+    }
+    .callout-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+    }
+    .callout-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 10px;
+    }
+
+    /* Language switching */
+    html[data-lang="es"] .lang-en { display: none !important; }
+    html[data-lang="en"] .lang-es { display: none !important; }
+
+    /* Step checklist */
+    .step-check {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .step-check:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .step-check:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    /* Subtle section divider */
+    .doc-section {
+      padding: 44px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* Hero subtle grid backdrop */
+    .hero-surface {
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(2, 132, 199, 0.08), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(14, 165, 233, 0.05), transparent 40%);
+    }
+    html[data-theme="dark"] .hero-surface {
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.11), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(14, 165, 233, 0.07), transparent 40%);
+    }
+
+    /* Mobile drawer */
+    #mobile-drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #mobile-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #mobile-drawer {
+      transform: translateX(-100%);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #mobile-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Modal / Lightbox / Search */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 10, 18, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay-modal.open {
+      display: flex;
+    }
+
+    /* Lightbox image zoom */
+    #lightbox-img-wrap {
+      overflow: auto;
+      max-height: 76vh;
+      max-width: 92vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #060a12;
+    }
+    #lightbox-img {
+      max-width: 100%;
+      max-height: 75vh;
+      width: auto;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      transition: width 0.2s ease;
+    }
+    #lightbox-img.zoomed {
+      max-width: none;
+      max-height: none;
+      width: 1450px;
+      cursor: zoom-out;
+    }
+
+    /* Filter pills */
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .filter-pill.active {
+      color: #06131f;
+      font-weight: 600;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Accessible focus */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Print */
+    @media print {
+      .topbar, .sidebar-desktop, .right-toc, #reading-progress, .shot-zoom-hint, .no-print {
+        display: none !important;
+      }
+      .docs-shell {
+        display: block;
+      }
+      body, html {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .doc-section {
+        break-inside: avoid-page;
+      }
+      .shot-figure {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <!-- Left: mobile toggle + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+          aria-label="Abrir navegación"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+
+        <a href="#resumen" class="flex items-center gap-2.5 text-[var(--text)] no-underline shrink-0">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">◈</span>
+          <span class="font-display font-bold tracking-tight text-[1.05rem] leading-none">Freefall Nexus</span>
+        </a>
+
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[0.72rem] font-medium px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+          <span class="lang-es">Manual</span>
+          <span class="lang-en">Docs</span>
+          <span>·</span>
+          <span class="font-mono-code">MIT</span>
+        </span>
+      </div>
+
+      <!-- Center: Search trigger -->
+      <button
+        id="open-search-btn"
+        type="button"
+        class="hidden md:flex items-center justify-between gap-4 w-72 lg:w-80 h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] text-[0.83rem] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
+      >
+        <span class="flex items-center gap-2 truncate">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="lang-es">Buscar en el manual…</span>
+          <span class="lang-en">Search documentation…</span>
+        </span>
+        <kbd class="font-mono-code text-[0.7rem] px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]">Ctrl K</kbd>
+      </button>
+
+      <!-- Right: Search (mobile), Lang toggle, Theme toggle, GitHub -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="open-search-btn-mobile"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+          aria-label="Buscar"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <!-- Language Switcher ES / EN -->
+        <div class="inline-flex items-center p-0.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]" role="group" aria-label="Language">
+          <button type="button" data-set-lang="es" class="lang-toggle-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors">ES</button>
+          <button type="button" data-set-lang="en" class="lang-toggle-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors">EN</button>
+        </div>
+
+        <!-- Theme Switcher -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
+          aria-label="Cambiar tema claro/oscuro"
+          title="Cambiar tema / Toggle theme"
+        >
+          <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a
+          href="https://github.com/ferastur3d/FreefallNexus"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[0.82rem] font-medium hover:bg-[var(--surface-subtle)] no-underline transition-colors"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 z-70 bg-black/50 backdrop-blur-[2px] lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 z-80 w-72 max-w-[85vw] bg-[var(--surface)] border-r border-[var(--border)] flex flex-col lg:hidden">
+    <div class="flex items-center justify-between px-4 h-[60px] border-b border-[var(--border)]">
+      <div class="flex items-center gap-2 font-display font-bold text-[var(--text)]">
+        <span style="color: var(--accent);">◈</span> Freefall Nexus
+      </div>
+      <button id="mobile-drawer-close" type="button" class="w-8 h-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]" aria-label="Cerrar menú">✕</button>
+    </div>
+    <nav id="mobile-nav" class="p-4 overflow-y-auto flex-1 space-y-5"></nav>
+  </aside>
+
+  <!-- Main Documentation Shell -->
+  <div class="docs-shell">
+    <!-- Left Sticky Sidebar -->
+    <aside class="sidebar-desktop">
+      <div class="sidebar-sticky">
+        <nav id="sidebar-nav" aria-label="Secciones del manual" class="space-y-6">
+          <div>
+            <p class="px-2.5 mb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="lang-es">Introducción</span>
+              <span class="lang-en">Getting started</span>
+            </p>
+            <div class="space-y-0.5">
+              <a href="#resumen" class="nav-link active" data-section="resumen">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Resumen general</span>
+                <span class="lang-en">Overview</span>
+              </a>
+              <a href="#funciones" class="nav-link" data-section="funciones">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Funciones principales</span>
+                <span class="lang-en">Features</span>
+              </a>
+              <a href="#instalacion" class="nav-link" data-section="instalacion">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Instalación</span>
+                <span class="lang-en">Installation</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-2.5 mb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="lang-es">Uso diario</span>
+              <span class="lang-en">Using the app</span>
+            </p>
+            <div class="space-y-0.5">
+              <a href="#ia" class="nav-link" data-section="ia">
+                <span class="nav-dot"></span>
+                <span class="lang-es">IA y cascadas</span>
+                <span class="lang-en">AI &amp; cascades</span>
+              </a>
+              <a href="#control" class="nav-link" data-section="control">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Control del PC y Freefall</span>
+                <span class="lang-en">PC control &amp; Freefall</span>
+              </a>
+              <a href="#ejemplos" class="nav-link" data-section="ejemplos">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Ejemplos y resultados</span>
+                <span class="lang-en">Examples &amp; results</span>
+              </a>
+              <a href="#proyectos" class="nav-link" data-section="proyectos">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Proyectos e IDE</span>
+                <span class="lang-en">Projects &amp; IDE</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-2.5 mb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="lang-es">Control y seguridad</span>
+              <span class="lang-en">Safety &amp; security</span>
+            </p>
+            <div class="space-y-0.5">
+              <a href="#confirmacion" class="nav-link" data-section="confirmacion">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Qué pide confirmación</span>
+                <span class="lang-en">What asks for confirmation</span>
+              </a>
+              <a href="#seguridad" class="nav-link" data-section="seguridad">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Seguridad</span>
+                <span class="lang-en">Security</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-2.5 mb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="lang-es">Referencia</span>
+              <span class="lang-en">Reference</span>
+            </p>
+            <div class="space-y-0.5">
+              <a href="#galeria" class="nav-link" data-section="galeria">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Índice de capturas (13)</span>
+                <span class="lang-en">Screenshot index (13)</span>
+              </a>
+              <a href="#creditos" class="nav-link" data-section="creditos">
+                <span class="nav-dot"></span>
+                <span class="lang-es">Créditos y licencia</span>
+                <span class="lang-en">Credits &amp; license</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Sidebar Quick Repo Box -->
+        <div class="mt-8 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[0.78rem]">
+          <div class="flex items-center justify-between text-[var(--text-muted)] mb-1.5">
+            <span class="font-medium lang-es">Ruta del manual</span>
+            <span class="font-medium lang-en">Manual path</span>
+            <span class="font-mono-code text-[0.68rem]">v1</span>
+          </div>
+          <code class="font-mono-code text-[0.72rem] text-[var(--text-secondary)] block break-all">docs/manual.html</code>
+          <div class="mt-3 pt-2.5 border-t border-[var(--border)] flex items-center justify-between text-[var(--text-muted)]">
+            <span class="lang-es">Puerto local</span>
+            <span class="lang-en">Local port</span>
+            <code class="font-mono-code text-[0.72rem]" style="color: var(--accent);">127.0.0.1:8790</code>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Central Content Column -->
+    <main class="px-5 sm:px-8 lg:px-12 pb-20 min-w-0">
+      <!-- SECTION 1: HERO / OVERVIEW -->
+      <section id="resumen" class="doc-section pt-8 sm:pt-10">
+        <div class="hero-surface rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.73rem] font-medium font-mono-code border" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+              Python 3.12 / 3.13
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.73rem] font-medium font-mono-code border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+              FastAPI + SQLite
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.73rem] font-medium font-mono-code border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+              Windows 10 / 11
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.73rem] font-medium font-mono-code border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+              MIT License
+            </span>
+          </div>
+
+          <h1 class="font-display font-bold tracking-tight text-[var(--text)] leading-[1.1]" style="font-size: clamp(2rem, 3.8vw, 3rem);">
+            <span style="color: var(--accent);">◈</span> Freefall Nexus
+          </h1>
+
+          <p class="mt-3 text-[1.08rem] font-medium text-[var(--text)] max-w-[68ch]">
+            <span class="lang-es">Tu PC Windows operado por IA desde una única aplicación web local.</span>
+            <span class="lang-en">Your Windows PC, operated by AI — from one local app.</span>
+          </p>
+
+          <p class="mt-3 text-[0.95rem] text-[var(--text-secondary)] max-w-[70ch]">
+            <span class="lang-es">
+              Freefall Nexus es una app web local que combina un fork de
+              <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener noreferrer" class="underline decoration-[var(--accent-border)] underline-offset-4 hover:text-[var(--accent)]">Freefall</a>
+              (de Walid Boulanouar) con el gestor de proyectos propio de Ferastur3D. Pide lo que necesites al asistente: abre programas, encuentra botones y campos, hace clic, escribe y comprueba el resultado.
+            </span>
+            <span class="lang-en">
+              Freefall Nexus is a local web app that combines a fork of
+              <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener noreferrer" class="underline decoration-[var(--accent-border)] underline-offset-4 hover:text-[var(--accent)]">Freefall</a>,
+              by Walid Boulanouar, with Ferastur3D’s own project manager. Tell the assistant what you need: it opens programs, finds buttons and fields, clicks, types and checks the result.
+            </span>
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href="#instalacion"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[0.875rem] font-semibold no-underline transition-opacity hover:opacity-90"
+              style="background: var(--accent); color: #ffffff;"
+            >
+              <span class="lang-es">Empezar instalación</span>
+              <span class="lang-en">Quick installation</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+
+            <button
+              type="button"
+              data-copy="git clone https://github.com/ferastur3d/FreefallNexus.git"
+              class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] font-mono-code text-[0.78rem] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
+            >
+              <span class="text-[var(--text-muted)]">$</span>
+              <span class="truncate max-w-[260px] sm:max-w-none">git clone …/FreefallNexus.git</span>
+              <span class="copy-feedback font-sans text-[0.72rem] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+                <span class="lang-es">Copiar</span>
+                <span class="lang-en">Copy</span>
+              </span>
+            </button>
+
+            <a
+              href="https://github.com/ferastur3d/FreefallNexus"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] text-[0.85rem] font-medium hover:text-[var(--text)] no-underline"
+            >
+              <span class="lang-es">Repositorio GitHub</span>
+              <span class="lang-en">GitHub Repository</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Panel Preview (Switchable ES / EN) -->
+        <div class="mt-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <p class="text-[0.8rem] font-medium text-[var(--text-muted)]">
+              <span class="lang-es">Vista previa del panel principal (haz clic para ampliar)</span>
+              <span class="lang-en">Main dashboard preview (click to zoom)</span>
+            </p>
+            <div class="inline-flex items-center p-0.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]" role="group" aria-label="Panel language preview">
+              <button type="button" id="hero-shot-es" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors">panel.png (ES)</button>
+              <button type="button" id="hero-shot-en" class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors">panel-en.png (EN)</button>
+            </div>
+          </div>
+
+          <figure class="shot-figure" id="hero-shot-figure">
+            <button
+              type="button"
+              class="shot-btn shot-hero js-lightbox-trigger"
+              data-shot-index="0"
+              aria-label="Ampliar captura del panel principal"
+            >
+              <img
+                id="hero-shot-img"
+                src="screenshots/panel.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/panel.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Panel principal de Freefall Nexus en español"
+                loading="eager"
+              />
+              <span class="shot-zoom-hint">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                <span class="lang-es">Ampliar</span>
+                <span class="lang-en">Zoom</span>
+              </span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p id="hero-shot-title" class="text-[0.875rem] font-semibold text-[var(--text)] leading-snug">Panel principal — interfaz en español</p>
+                <p id="hero-shot-desc" class="text-[0.8rem] text-[var(--text-muted)] mt-0.5">Vista central de Freefall Nexus con acceso directo al copiloto, operaciones, proyectos y herramientas del sistema.</p>
+              </div>
+              <code id="hero-shot-file" class="font-mono-code text-[0.72rem] px-2 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-muted)] shrink-0">screenshots/panel.png</code>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 2: FEATURES -->
+      <section id="funciones" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">01 · Capacidades</span>
+            <span class="lang-en">01 · Capabilities</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Funciones principales</span>
+            <span class="lang-en">Features</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[66ch]">
+            <span class="lang-es">Todo lo que integra Freefall Nexus en un único servidor local para controlar Windows y organizar tus desarrollos.</span>
+            <span class="lang-en">Everything Freefall Nexus packs into a single local server to automate Windows and manage your software projects.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="panel p-5 flex gap-4">
+            <div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M6 10v2a6 6 0 0 0 12 0v-2"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[0.95rem] text-[var(--text)]">
+                <span class="lang-es">Copiloto de IA</span>
+                <span class="lang-en">AI copilot</span>
+              </h3>
+              <p class="text-[0.87rem] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="lang-es">Encadena pasos de forma autónoma y solo pregunta cuando algo no está claro o resulta delicado.</span>
+                <span class="lang-en">Chains steps together and asks only when something is unclear or delicate.</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="panel p-5 flex gap-4">
+            <div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[0.95rem] text-[var(--text)]">
+                <span class="lang-es">Control de aplicaciones</span>
+                <span class="lang-en">App control</span>
+              </h3>
+              <p class="text-[0.87rem] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="lang-es">Manejo real mediante Windows UI Automation, enviando movimientos de ratón y pulsaciones de teclado reales.</span>
+                <span class="lang-en">App control through Windows UI Automation, with real mouse and keyboard input.</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="panel p-5 flex gap-4">
+            <div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[0.95rem] text-[var(--text)]">
+                <span class="lang-es">Control remoto</span>
+                <span class="lang-en">Remote control</span>
+              </h3>
+              <p class="text-[0.87rem] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="lang-es">Maneja el equipo desde un teléfono móvil u otro PC con una vista en directo de la pantalla principal.</span>
+                <span class="lang-en">Remote control from a phone or another PC, with a live view of the primary screen.</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="panel p-5 flex gap-4">
+            <div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[0.95rem] text-[var(--text)]">
+                <span class="lang-es">Herramientas del sistema</span>
+                <span class="lang-en">System tools</span>
+              </h3>
+              <p class="text-[0.87rem] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="lang-es">Consola, procesos activos, ventanas abiertas, gestor de archivos y capturas de pantalla integradas.</span>
+                <span class="lang-en">Console, processes, windows, files and screenshots built right in.</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="panel p-5 flex gap-4">
+            <div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[0.95rem] text-[var(--text)]">
+                <span class="lang-es">Proyectos e IDE</span>
+                <span class="lang-en">Projects &amp; IDE</span>
+              </h3>
+              <p class="text-[0.87rem] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="lang-es">Explorador, IDE con copias de seguridad, auditoría de código, tareas, notas, agentes e informes.</span>
+                <span class="lang-en">Explorer, IDE with backups, code audit, tasks, notes, agents and reports.</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="panel p-5 flex gap-4">
+            <div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[0.95rem] text-[var(--text)]">
+                <span class="lang-es">La IA que prefieras</span>
+                <span class="lang-en">Your choice of AI</span>
+              </h3>
+              <p class="text-[0.87rem] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="lang-es">Claude, Gemini, OpenAI, OpenRouter y otros proveedores en la nube, o modelos locales (Ollama, LM Studio).</span>
+                <span class="lang-en">Claude, Gemini, OpenAI, OpenRouter and others, or local models (Ollama, LM Studio).</span>
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 3: INSTALLATION -->
+      <section id="instalacion" class="doc-section">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+              <span class="lang-es">02 · Puesta en marcha</span>
+              <span class="lang-en">02 · Setup</span>
+            </p>
+            <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+              <span class="lang-es">Instalación paso a paso</span>
+              <span class="lang-en">Installation</span>
+            </h2>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[0.8rem]">
+            <span class="text-[var(--text-muted)]">
+              <span class="lang-es">Progreso:</span>
+              <span class="lang-en">Progress:</span>
+            </span>
+            <strong id="install-progress-text" class="font-mono-code text-[var(--text)]">0 / 5</strong>
+          </div>
+        </div>
+
+        <div class="callout-ok p-4 mb-6 flex items-start gap-3 text-[0.88rem]">
+          <svg class="mt-0.5 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <span class="lang-es"><strong>No hacen falta PHP, XAMPP ni Apache.</strong> Freefall Nexus corre únicamente con Python y SQLite. El control del escritorio funciona solo en <strong>Windows</strong> (Windows 10/11).</span>
+            <span class="lang-en"><strong>PHP, XAMPP and Apache are not required.</strong> Freefall Nexus runs solely on Python and SQLite. Desktop control works on <strong>Windows</strong> only (Windows 10/11).</span>
+          </div>
+        </div>
+
+        <!-- 5 Interactive Setup Steps -->
+        <ol class="space-y-4 list-none p-0 m-0">
+          <!-- Step 1 -->
+          <li class="panel p-5">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" class="step-check mt-0.5" data-step="1" aria-label="Paso 1 completado" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code text-[0.72rem] font-semibold px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-muted)]">01</span>
+                  <h3 class="font-semibold text-[0.98rem] text-[var(--text)]">
+                    <span class="lang-es">Instala Python 3.12 o 3.13</span>
+                    <span class="lang-en">Install Python 3.12 or 3.13</span>
+                  </h3>
+                </div>
+                <p class="text-[0.88rem] text-[var(--text-secondary)] mt-1.5">
+                  <span class="lang-es">Descarga el instalador oficial desde <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[var(--accent)]">python.org/downloads</a> y asegúrate de marcar la opción de añadir Python al <code class="inline">PATH</code> durante la instalación.</span>
+                  <span class="lang-en">Download the official installer from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[var(--accent)]">python.org/downloads</a> and make sure to check the option to add Python to <code class="inline">PATH</code>.</span>
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 2 -->
+          <li class="panel p-5">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" class="step-check mt-0.5" data-step="2" aria-label="Paso 2 completado" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code text-[0.72rem] font-semibold px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-muted)]">02</span>
+                  <h3 class="font-semibold text-[0.98rem] text-[var(--text)]">
+                    <span class="lang-es">Clona el repositorio</span>
+                    <span class="lang-en">Clone the repository</span>
+                  </h3>
+                </div>
+                <div class="code-block mt-3">
+                  <div class="code-block-header">
+                    <span>Terminal / PowerShell</span>
+                    <button type="button" class="copy-btn" data-copy="git clone https://github.com/ferastur3d/FreefallNexus.git">
+                      <span class="lang-es">Copiar</span><span class="lang-en">Copy</span>
+                    </button>
+                  </div>
+                  <pre class="p-3.5 m-0 overflow-x-auto font-mono-code text-[0.83rem]"><code>git clone https://github.com/ferastur3d/FreefallNexus.git</code></pre>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 3 -->
+          <li class="panel p-5">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" class="step-check mt-0.5" data-step="3" aria-label="Paso 3 completado" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code text-[0.72rem] font-semibold px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-muted)]">03</span>
+                  <h3 class="font-semibold text-[0.98rem] text-[var(--text)]">
+                    <span class="lang-es">Ejecuta <code class="inline">install.bat</code></span>
+                    <span class="lang-en">Run <code class="inline">install.bat</code></span>
+                  </h3>
+                </div>
+                <p class="text-[0.88rem] text-[var(--text-secondary)] mt-1.5">
+                  <span class="lang-es">Prepara el entorno y las dependencias automáticamente. De forma opcional, puedes ejecutar también <code class="inline">install_voice.bat</code> si deseas soporte de voz.</span>
+                  <span class="lang-en">Sets up the environment and dependencies automatically. Optionally run <code class="inline">install_voice.bat</code> if you want voice support.</span>
+                </p>
+                <div class="code-block mt-3">
+                  <div class="code-block-header">
+                    <span>Windows CMD</span>
+                    <button type="button" class="copy-btn" data-copy="cd FreefallNexus && install.bat">
+                      <span class="lang-es">Copiar</span><span class="lang-en">Copy</span>
+                    </button>
+                  </div>
+                  <pre class="p-3.5 m-0 overflow-x-auto font-mono-code text-[0.83rem]"><code>cd FreefallNexus
+install.bat
+<span style="color:#64748b"># Opcional / Optional:</span>
+install_voice.bat</code></pre>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 4 -->
+          <li class="panel p-5">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" class="step-check mt-0.5" data-step="4" aria-label="Paso 4 completado" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code text-[0.72rem] font-semibold px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-muted)]">04</span>
+                  <h3 class="font-semibold text-[0.98rem] text-[var(--text)]">
+                    <span class="lang-es">Ejecuta <code class="inline">start.bat</code> y abre la app</span>
+                    <span class="lang-en">Run <code class="inline">start.bat</code> and open the app</span>
+                  </h3>
+                </div>
+                <p class="text-[0.88rem] text-[var(--text-secondary)] mt-1.5">
+                  <span class="lang-es">Arranca el servidor local y accede desde tu navegador en la dirección local:</span>
+                  <span class="lang-en">Start the local server and open the following address in your browser:</span>
+                </p>
+                <div class="mt-3 flex flex-wrap items-center gap-2.5">
+                  <code class="inline font-mono-code text-[0.88rem] px-3 py-1.5" style="color: var(--accent);">http://127.0.0.1:8790</code>
+                  <button type="button" data-copy="http://127.0.0.1:8790" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[0.78rem] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer">
+                    <span class="copy-feedback"><span class="lang-es">Copiar URL</span><span class="lang-en">Copy URL</span></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 5 -->
+          <li class="panel p-5">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" class="step-check mt-0.5" data-step="5" aria-label="Paso 5 completado" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code text-[0.72rem] font-semibold px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-muted)]">05</span>
+                  <h3 class="font-semibold text-[0.98rem] text-[var(--text)]">
+                    <span class="lang-es">Configura tu clave de IA y las cascadas</span>
+                    <span class="lang-en">Add your API key and model cascades</span>
+                  </h3>
+                </div>
+                <p class="text-[0.88rem] text-[var(--text-secondary)] mt-1.5">
+                  <span class="lang-es">Añade tu API key en <strong>Sistema → IA · proveedores y claves</strong> y ordena tus modelos preferidos en <strong>IA · cascadas por tipo</strong>.</span>
+                  <span class="lang-en">Add your API key under <strong>System → AI · providers and keys</strong> and order your models in <strong>AI · cascades by type</strong>.</span>
+                </p>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <!-- Scripts Table -->
+        <div class="mt-7 panel overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--surface-subtle)]">
+            <h3 class="text-[0.88rem] font-semibold text-[var(--text)]">
+              <span class="lang-es">Scripts principales del repositorio</span>
+              <span class="lang-en">Key batch scripts in the repository</span>
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[0.85rem]">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--text-muted)] text-[0.76rem] uppercase tracking-wide">
+                  <th class="py-2.5 px-5 font-semibold">Script</th>
+                  <th class="py-2.5 px-5 font-semibold">
+                    <span class="lang-es">Propósito</span>
+                    <span class="lang-en">Purpose</span>
+                  </th>
+                  <th class="py-2.5 px-5 font-semibold">
+                    <span class="lang-es">Nota</span>
+                    <span class="lang-en">Note</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)] text-[var(--text-secondary)]">
+                <tr>
+                  <td class="py-2.5 px-5"><code class="inline">install.bat</code></td>
+                  <td class="py-2.5 px-5"><span class="lang-es">Instalación base del entorno y dependencias.</span><span class="lang-en">Core environment &amp; dependencies setup.</span></td>
+                  <td class="py-2.5 px-5 text-[var(--text-muted)]"><span class="lang-es">Obligatorio</span><span class="lang-en">Required</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-5"><code class="inline">install_voice.bat</code></td>
+                  <td class="py-2.5 px-5"><span class="lang-es">Dependencias opcionales de voz.</span><span class="lang-en">Optional voice support dependencies.</span></td>
+                  <td class="py-2.5 px-5 text-[var(--text-muted)]"><span class="lang-es">Opcional</span><span class="lang-en">Optional</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-5"><code class="inline">start.bat</code></td>
+                  <td class="py-2.5 px-5"><span class="lang-es">Arranca la app en local (<code class="inline">127.0.0.1:8790</code>).</span><span class="lang-en">Starts the app locally (<code class="inline">127.0.0.1:8790</code>).</span></td>
+                  <td class="py-2.5 px-5"><span class="text-[var(--ok-dot)] font-medium">Local</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-5"><code class="inline">start_network.bat</code></td>
+                  <td class="py-2.5 px-5"><span class="lang-es">Arranque con acceso por red local (móvil / otro PC).</span><span class="lang-en">Starts server with LAN access (phone / another PC).</span></td>
+                  <td class="py-2.5 px-5" style="color: var(--danger-text);"><span class="lang-es">HTTP sin cifrar · solo red de confianza</span><span class="lang-en">Plain HTTP · trusted networks only</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-5"><code class="inline">open_firewall.bat</code></td>
+                  <td class="py-2.5 px-5"><span class="lang-es">Abre el puerto en el firewall de Windows para acceso en red.</span><span class="lang-en">Opens the Windows firewall port for network access.</span></td>
+                  <td class="py-2.5 px-5" style="color: var(--danger-text);"><span class="lang-es">HTTP sin cifrar · solo red de confianza</span><span class="lang-en">Plain HTTP · trusted networks only</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: AI PROVIDERS & CASCADES -->
+      <section id="ia" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">03 · Configuración de modelos</span>
+            <span class="lang-en">03 · Model configuration</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Proveedores de IA y cascadas</span>
+            <span class="lang-en">AI providers &amp; cascades</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[70ch]">
+            <span class="lang-es">Conecta tus claves de <strong>Claude</strong>, <strong>Gemini</strong>, <strong>OpenAI</strong>, <strong>OpenRouter</strong> y otros proveedores compatibles, o utiliza modelos 100 % locales con <strong>Ollama</strong> o <strong>LM Studio</strong>. Después ordena qué modelo responde primero (y sus respaldos) según el tipo de tarea.</span>
+            <span class="lang-en">Connect API keys for <strong>Claude</strong>, <strong>Gemini</strong>, <strong>OpenAI</strong>, <strong>OpenRouter</strong> and other providers, or run 100% local models via <strong>Ollama</strong> or <strong>LM Studio</strong>. Then order primary and fallback models per task type.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="2">
+              <img
+                src="screenshots/ia-proveedores.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/ia-proveedores.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Configuración de proveedores y claves de IA en Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">IA · proveedores y claves</span>
+                  <span class="lang-en">AI · providers and keys</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Alta y gestión cifrada de API keys en <code class="inline">data/</code> y endpoints locales.</span>
+                  <span class="lang-en">Manage encrypted API keys stored in <code class="inline">data/</code> and local endpoints.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">ia-proveedores.png</code>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="3">
+              <img
+                src="screenshots/ia-cascadas.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/ia-cascadas.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Ordenación de modelos en cascadas por tipo de tarea"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">IA · cascadas por tipo</span>
+                  <span class="lang-en">AI · cascades by type</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Define el orden de prioridad y fallback de tus modelos según cada uso.</span>
+                  <span class="lang-en">Define model priority and fallback order for each workload type.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">ia-cascadas.png</code>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 5: PC CONTROL, FREEFALL & SYSTEM TOOLS -->
+      <section id="control" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">04 · Automatización de Windows</span>
+            <span class="lang-en">04 · Windows automation</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Control del PC, Freefall y sistema</span>
+            <span class="lang-en">PC control, Freefall &amp; system tools</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[70ch]">
+            <span class="lang-es">El motor Freefall (fork en <code class="inline">engine/</code>) inspecciona los controles reales expuestos por cada aplicación mediante Windows UI Automation. Además, dispones de control remoto con vista en directo de la pantalla principal y herramientas del sistema integradas.</span>
+            <span class="lang-en">The Freefall engine (forked in <code class="inline">engine/</code>) inspects real UI controls exposed by each application via Windows UI Automation. You also get remote control with a live view of the primary screen and integrated system utilities.</span>
+          </p>
+        </div>
+
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <figure class="shot-figure">
+              <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="4">
+                <img
+                  src="screenshots/control-pc.png"
+                  data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/control-pc.png"
+                  onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                  alt="Control del PC y vista de escritorio en Freefall Nexus"
+                  loading="lazy"
+                />
+                <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+              </button>
+              <figcaption class="shot-caption">
+                <div>
+                  <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                    <span class="lang-es">Control del PC</span>
+                    <span class="lang-en">PC Control</span>
+                  </p>
+                  <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                    <span class="lang-es">Interacción con ventanas, ratón, teclado y acceso remoto en directo.</span>
+                    <span class="lang-en">Window, mouse and keyboard interaction with live remote view.</span>
+                  </p>
+                </div>
+                <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">control-pc.png</code>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-figure">
+              <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="5">
+                <img
+                  src="screenshots/freefall.png"
+                  data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/freefall.png"
+                  onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                  alt="Motor Freefall integrado dentro de Freefall Nexus"
+                  loading="lazy"
+                />
+                <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+              </button>
+              <figcaption class="shot-caption">
+                <div>
+                  <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                    <span class="lang-es">Freefall (motor integrado)</span>
+                    <span class="lang-en">Freefall (integrated engine)</span>
+                  </p>
+                  <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                    <span class="lang-es">Fork de Walid Boulanouar. En modo real (live) solicita aprobación previa.</span>
+                    <span class="lang-en">Fork of Walid Boulanouar's engine. Live mode waits for your approval.</span>
+                  </p>
+                </div>
+                <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">freefall.png</code>
+              </figcaption>
+            </figure>
+          </div>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn shot-hero js-lightbox-trigger" data-shot-index="6">
+              <img
+                src="screenshots/carpeta-sistema.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/carpeta-sistema.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Sección de sistema, archivos, procesos y herramientas de Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">Carpeta y herramientas del sistema</span>
+                  <span class="lang-en">System folder &amp; utilities</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Acceso a consola, procesos, ventanas, archivos y capturas desde la misma interfaz web.</span>
+                  <span class="lang-en">Access console, processes, windows, files and screenshots from the web UI.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">carpeta-sistema.png</code>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 6: EXAMPLES, OPERATIONS & RESULTS -->
+      <section id="ejemplos" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">05 · Peticiones reales</span>
+            <span class="lang-en">05 · Prompts</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Ejemplos y resultados</span>
+            <span class="lang-en">Examples &amp; results</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[70ch]">
+            <span class="lang-es">Puedes copiar cualquiera de estos ejemplos para probar al copiloto. Los resultados dependen del modelo seleccionado y de los controles que cada programa exponga a Windows.</span>
+            <span class="lang-en">Copy any prompt below to test the copilot. Results depend on the model and on the controls each app exposes to Windows.</span>
+          </p>
+        </div>
+
+        <!-- 3 Copyable Prompt Cards -->
+        <div class="space-y-3 mb-6">
+          <div class="panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-mono-code text-[0.75rem] mt-0.5 px-2 py-0.5 rounded bg-[var(--accent-soft)]" style="color: var(--accent);">01</span>
+              <p class="text-[0.92rem] text-[var(--text)] font-medium">
+                <span class="lang-es">«Abre el Bloc de notas y escribe la lista de la compra.»</span>
+                <span class="lang-en">“Open Notepad and write a shopping list.”</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              data-copy-es="Abre el Bloc de notas y escribe la lista de la compra."
+              data-copy-en="Open Notepad and write a shopping list."
+              class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[0.78rem] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+            >
+              <span class="copy-feedback"><span class="lang-es">Copiar orden</span><span class="lang-en">Copy prompt</span></span>
+            </button>
+          </div>
+
+          <div class="panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-mono-code text-[0.75rem] mt-0.5 px-2 py-0.5 rounded bg-[var(--accent-soft)]" style="color: var(--accent);">02</span>
+              <p class="text-[0.92rem] text-[var(--text)] font-medium">
+                <span class="lang-es">«Envía un WhatsApp al +34 600 000 000 diciendo que llego en 10 minutos.»</span>
+                <span class="lang-en">“Send a WhatsApp to +34 600 000 000 saying I’ll be there in 10 minutes.”</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              data-copy-es="Envía un WhatsApp al +34 600 000 000 diciendo que llego en 10 minutos."
+              data-copy-en="Send a WhatsApp to +34 600 000 000 saying I'll be there in 10 minutes."
+              class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[0.78rem] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+            >
+              <span class="copy-feedback"><span class="lang-es">Copiar orden</span><span class="lang-en">Copy prompt</span></span>
+            </button>
+          </div>
+
+          <div class="panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-mono-code text-[0.75rem] mt-0.5 px-2 py-0.5 rounded bg-[var(--accent-soft)]" style="color: var(--accent);">03</span>
+              <p class="text-[0.92rem] text-[var(--text)] font-medium">
+                <span class="lang-es">«¿Qué está ocupando espacio en el disco C:?»</span>
+                <span class="lang-en">“What is taking up space on drive C:?”</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              data-copy-es="¿Qué está ocupando espacio en el disco C:?"
+              data-copy-en="What is taking up space on drive C:?"
+              class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[0.78rem] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+            >
+              <span class="copy-feedback"><span class="lang-es">Copiar orden</span><span class="lang-en">Copy prompt</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="7">
+              <img
+                src="screenshots/operaciones.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/operaciones.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Operaciones encadenadas en Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">Operaciones</span>
+                  <span class="lang-en">Operations</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Seguimiento paso a paso de las acciones que encadena la IA.</span>
+                  <span class="lang-en">Step-by-step tracking of actions chained by the AI.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">operaciones.png</code>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="8">
+              <img
+                src="screenshots/resultados.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/resultados.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Resultados y verificación de tareas en Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">Resultados</span>
+                  <span class="lang-en">Results</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Comprobación final del resultado devuelto tras ejecutar cada tarea.</span>
+                  <span class="lang-en">Verification of the outcome after running each task.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">resultados.png</code>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 7: PROJECTS & IDE -->
+      <section id="proyectos" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">06 · Gestor de proyectos Ferastur3D</span>
+            <span class="lang-en">06 · Ferastur3D project manager</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Proyectos, fichas e IDE integrado</span>
+            <span class="lang-en">Projects &amp; integrated IDE</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[70ch]">
+            <span class="lang-es">Además de operar Windows, Freefall Nexus incluye un gestor completo de proyectos con explorador de archivos, IDE basado en CodeMirror con copias de seguridad, auditoría de código, tareas, notas, agentes e informes.</span>
+            <span class="lang-en">Beyond operating Windows, Freefall Nexus ships with a full project manager: file explorer, CodeMirror-based IDE with backups, code audit, tasks, notes, agents and reports.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="9">
+              <img
+                src="screenshots/proyectos.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/proyectos.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Listado de proyectos en Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">Proyectos</span>
+                  <span class="lang-en">Projects</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Directorio central de tus repositorios y desarrollos locales.</span>
+                  <span class="lang-en">Central directory of your local codebases and projects.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">proyectos.png</code>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="10">
+              <img
+                src="screenshots/nuevo-proyecto.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/nuevo-proyecto.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Asistente para crear un nuevo proyecto en Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">Nuevo proyecto</span>
+                  <span class="lang-en">New project</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Alta rápida de una carpeta de trabajo y sus parámetros iniciales.</span>
+                  <span class="lang-en">Quick setup for registering a new workspace and its metadata.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">nuevo-proyecto.png</code>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="11">
+              <img
+                src="screenshots/ficha-proyecto.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/ficha-proyecto.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="Ficha detallada de proyecto con tareas, notas, agentes e informes"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">Ficha de proyecto</span>
+                  <span class="lang-en">Project sheet</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Reúne auditoría de código, tareas, notas, agentes e informes.</span>
+                  <span class="lang-en">Brings together code audit, tasks, notes, agents and reports.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">ficha-proyecto.png</code>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="12">
+              <img
+                src="screenshots/ide.png"
+                data-raw="https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/ide.png"
+                onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                alt="IDE integrado con copias de seguridad en Freefall Nexus"
+                loading="lazy"
+              />
+              <span class="shot-zoom-hint"><span class="lang-es">Ampliar</span><span class="lang-en">Zoom</span></span>
+            </button>
+            <figcaption class="shot-caption">
+              <div>
+                <p class="text-[0.87rem] font-semibold text-[var(--text)]">
+                  <span class="lang-es">IDE con copias de seguridad</span>
+                  <span class="lang-en">IDE with backups</span>
+                </p>
+                <p class="text-[0.79rem] text-[var(--text-muted)] mt-0.5">
+                  <span class="lang-es">Explorador y editor de código integrado con respaldos automáticos.</span>
+                  <span class="lang-en">Integrated file explorer and code editor with automatic backups.</span>
+                </p>
+              </div>
+              <code class="font-mono-code text-[0.7rem] text-[var(--text-muted)] shrink-0">ide.png</code>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 8: CONFIRMATION POLICY -->
+      <section id="confirmacion" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">07 · Supervisión humana</span>
+            <span class="lang-en">07 · Human-in-the-loop</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Qué pide confirmación</span>
+            <span class="lang-en">What asks for confirmation</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[70ch]">
+            <span class="lang-es">Para trabajar rápido sin renunciar al control, Freefall Nexus distingue entre acciones cotidianas que ejecuta por su cuenta y acciones sensibles que detiene hasta que las apruebes.</span>
+            <span class="lang-en">To stay fast without giving up control, Freefall Nexus separates routine actions that run autonomously from delicate actions that pause for your approval.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Runs on its own -->
+          <div class="callout-ok p-5">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--ok-dot);"></span>
+              <h3 class="font-semibold text-[0.98rem]">
+                <span class="lang-es">Se ejecuta solo</span>
+                <span class="lang-en">Runs on its own</span>
+              </h3>
+            </div>
+            <ul class="space-y-2 text-[0.88rem] m-0 pl-5 list-disc">
+              <li><span class="lang-es">Abrir programas y aplicaciones</span><span class="lang-en">Opening apps</span></li>
+              <li><span class="lang-es">Escribir texto en campos</span><span class="lang-en">Typing</span></li>
+              <li><span class="lang-es">Hacer clic en controles habituales</span><span class="lang-en">Clicking</span></li>
+              <li><span class="lang-es">Enviar mensajes</span><span class="lang-en">Sending messages</span></li>
+            </ul>
+          </div>
+
+          <!-- Waits for approval -->
+          <div class="callout-warn p-5">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--warn-dot);"></span>
+              <h3 class="font-semibold text-[0.98rem]">
+                <span class="lang-es">Espera tu aprobación</span>
+                <span class="lang-en">Waits for your approval</span>
+              </h3>
+            </div>
+            <ul class="space-y-2 text-[0.88rem] m-0 pl-5 list-disc">
+              <li><span class="lang-es">Scripts y la mayoría de comandos</span><span class="lang-en">Scripts and most commands</span></li>
+              <li><span class="lang-es">Sobrescribir o borrar archivos</span><span class="lang-en">Overwriting or deleting</span></li>
+              <li><span class="lang-es">Terminales y consolas</span><span class="lang-en">Terminals</span></li>
+              <li><span class="lang-es">Botones como <em>eliminar</em>, <em>comprar</em> o <em>pagar</em></span><span class="lang-en">Buttons such as <em>delete</em>, <em>buy</em> or <em>pay</em></span></li>
+              <li><span class="lang-es">Freefall en modo real (<em>live mode</em>)</span><span class="lang-en">Freefall in live mode</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: SECURITY -->
+      <section id="seguridad" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--danger-dot);">
+            <span class="lang-es">08 · Avisos críticos</span>
+            <span class="lang-en">08 · Critical notices</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Seguridad</span>
+            <span class="lang-en">Security</span>
+          </h2>
+          <p class="text-[0.94rem] text-[var(--text-secondary)] mt-1.5 max-w-[70ch]">
+            <span class="lang-es">Lee atentamente estas cuatro reglas antes de dejar actuar al asistente o exponer el servidor en tu red local.</span>
+            <span class="lang-en">Read these four rules carefully before letting the assistant act or exposing the server to your local network.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="callout-danger p-5">
+            <div class="flex items-start gap-3">
+              <svg class="mt-0.5 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div>
+                <h3 class="font-semibold text-[0.93rem]">
+                  <span class="lang-es">Supervisión con banca y correo</span>
+                  <span class="lang-en">Supervise around banking &amp; email</span>
+                </h3>
+                <p class="text-[0.85rem] mt-1 leading-relaxed opacity-95">
+                  <span class="lang-es">La IA puede actuar sin preguntar. Una página web o un archivo malicioso podría intentar engañarla (inyección de instrucciones), así que supervísala cuando haya banca online o correo abiertos.</span>
+                  <span class="lang-en">The AI can act without asking. A malicious web page or file could try to mislead it, so supervise it around banking and email.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-danger p-5">
+            <div class="flex items-start gap-3">
+              <svg class="mt-0.5 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <div>
+                <h3 class="font-semibold text-[0.93rem]">
+                  <span class="lang-es">Nunca subas <code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">data/</code> a Git</span>
+                  <span class="lang-en">Never commit <code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">data/</code></span>
+                </h3>
+                <p class="text-[0.85rem] mt-1 leading-relaxed opacity-95">
+                  <span class="lang-es">La carpeta <code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">data/</code> contiene tu base de datos SQLite y el secreto que descifra tus API keys.</span>
+                  <span class="lang-en">The <code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">data/</code> folder holds your database and the secret that decrypts your API keys.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-warn p-5">
+            <div class="flex items-start gap-3">
+              <svg class="mt-0.5 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              <div>
+                <h3 class="font-semibold text-[0.93rem]">
+                  <span class="lang-es">Acceso por red en HTTP sin cifrar</span>
+                  <span class="lang-en">Network access uses plain HTTP</span>
+                </h3>
+                <p class="text-[0.85rem] mt-1 leading-relaxed opacity-95">
+                  <span class="lang-es"><code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">open_firewall.bat</code>, <code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">start_network.bat</code> y el <strong>Modo equipo</strong> usan HTTP sin cifrar. Úsalos únicamente en redes de confianza.</span>
+                  <span class="lang-en"><code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">open_firewall.bat</code>, <code class="inline" style="background: rgba(0,0,0,0.08); border-color: currentColor; color: inherit;">start_network.bat</code> and <strong>Team mode</strong> use plain HTTP. Trusted networks only.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-warn p-5">
+            <div class="flex items-start gap-3">
+              <svg class="mt-0.5 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div>
+                <h3 class="font-semibold text-[0.93rem]">
+                  <span class="lang-es">Control remoto inmediato y sin registro</span>
+                  <span class="lang-en">Unlogged remote control input</span>
+                </h3>
+                <p class="text-[0.85rem] mt-1 leading-relaxed opacity-95">
+                  <span class="lang-es">La entrada enviada mediante el control remoto se aplica al instante en el PC y no queda registrada.</span>
+                  <span class="lang-en">Remote control input is immediate and is not logged.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: ALL 13 SCREENSHOTS INDEX -->
+      <section id="galeria" class="doc-section">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <div>
+            <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+              <span class="lang-es">09 · Referencia visual</span>
+              <span class="lang-en">09 · Visual index</span>
+            </p>
+            <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+              <span class="lang-es">Índice completo de capturas (13)</span>
+              <span class="lang-en">Complete screenshot index (13)</span>
+            </h2>
+            <p class="text-[0.88rem] text-[var(--text-secondary)] mt-1">
+              <span class="lang-es">Todas las imágenes ubicadas en <code class="inline">docs/screenshots/</code>. Filtra por módulo o haz clic para abrir el visor con zoom y flechas de teclado.</span>
+              <span class="lang-en">All assets inside <code class="inline">docs/screenshots/</code>. Filter by module or click any thumbnail to open the lightbox viewer with keyboard navigation.</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-5" role="tablist" aria-label="Filtrar capturas">
+          <button type="button" class="filter-pill active" data-filter="all">
+            <span class="lang-es">Todas (13)</span><span class="lang-en">All (13)</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="panel">
+            <span class="lang-es">Panel (2)</span><span class="lang-en">Dashboard (2)</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="ia">
+            <span class="lang-es">IA (2)</span><span class="lang-en">AI (2)</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="control">
+            <span class="lang-es">PC y Sistema (3)</span><span class="lang-en">PC &amp; System (3)</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="ejemplos">
+            <span class="lang-es">Operaciones (2)</span><span class="lang-en">Operations (2)</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="proyectos">
+            <span class="lang-es">Proyectos e IDE (4)</span><span class="lang-en">Projects &amp; IDE (4)</span>
+          </button>
+        </div>
+
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- SECTION 11: CREDITS & LICENSE -->
+      <section id="creditos" class="doc-section">
+        <div class="mb-6">
+          <p class="text-[0.75rem] font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <span class="lang-es">10 · Autoría</span>
+            <span class="lang-en">10 · Attribution</span>
+          </p>
+          <h2 class="font-display font-bold text-[1.65rem] tracking-tight text-[var(--text)] mt-1">
+            <span class="lang-es">Créditos y licencia</span>
+            <span class="lang-en">Credits &amp; license</span>
+          </h2>
+        </div>
+
+        <div class="panel overflow-hidden mb-5">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[0.87rem]">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] text-[0.75rem] uppercase tracking-wide">
+                  <th class="py-2.5 px-5 font-semibold"><span class="lang-es">Autor / Componente</span><span class="lang-en">Author / Component</span></th>
+                  <th class="py-2.5 px-5 font-semibold"><span class="lang-es">Rol</span><span class="lang-en">Role</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)] text-[var(--text-secondary)]">
+                <tr>
+                  <td class="py-3 px-5 font-semibold text-[var(--text)]">Ferastur3D (Fernando)</td>
+                  <td class="py-3 px-5"><span class="lang-es">Autor de Freefall Nexus</span><span class="lang-en">Author of Freefall Nexus</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-5 font-semibold text-[var(--text)]">
+                    <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[var(--accent)]">Walid Boulanouar</a>
+                  </td>
+                  <td class="py-3 px-5">
+                    <span class="lang-es">Creador de Freefall, el motor incluido como fork en <code class="inline">engine/</code></span>
+                    <span class="lang-en">Creator of Freefall, the engine forked in <code class="inline">engine/</code></span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-5 font-semibold text-[var(--text)]">Javier López Presa</td>
+                  <td class="py-3 px-5"><span class="lang-es">Colaboración</span><span class="lang-en">Collaboration</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-5 font-semibold text-[var(--text)]">Claude (Anthropic) &amp; Gemini (Google)</td>
+                  <td class="py-3 px-5"><span class="lang-es">Asistencia de IA en el desarrollo</span><span class="lang-en">AI assistance in development</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-5 font-semibold text-[var(--text)]">jQuery, DataTables, CodeMirror</td>
+                  <td class="py-3 px-5"><span class="lang-es">Librerías de terceros en <code class="inline">web/vendor/</code> (MIT)</span><span class="lang-en">Third-party libraries in <code class="inline">web/vendor/</code> (MIT)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-subtle p-5 flex flex-wrap items-center justify-between gap-4 text-[0.87rem]">
+          <div>
+            <p class="font-semibold text-[var(--text)]">
+              <span class="lang-es">Licencia MIT © 2026 Ferastur3D</span>
+              <span class="lang-en">MIT License © 2026 Ferastur3D</span>
+            </p>
+            <p class="text-[var(--text-muted)] text-[0.82rem] mt-0.5">
+              <span class="lang-es">Freefall conserva su propio copyright MIT. jQuery, DataTables y CodeMirror también se distribuyen bajo licencia MIT.</span>
+              <span class="lang-en">Freefall keeps its own MIT copyright. jQuery, DataTables and CodeMirror are also MIT licensed.</span>
+            </p>
+          </div>
+          <a
+            href="https://github.com/ferastur3d/FreefallNexus/blob/main/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] font-medium text-[0.82rem] hover:bg-[var(--surface-hover)] no-underline shrink-0"
+          >
+            <span class="lang-es">Ver LICENSE ↗</span>
+            <span class="lang-en">View LICENSE ↗</span>
+          </a>
+        </div>
+
+        <!-- Clean Footer -->
+        <footer class="mt-10 pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-[0.8rem] text-[var(--text-muted)]">
+          <div class="flex items-center gap-2">
+            <span style="color: var(--accent);">◈</span>
+            <span>Freefall Nexus</span>
+            <span>·</span>
+            <a href="https://github.com/ferastur3d/FreefallNexus" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)] no-underline text-[var(--text-secondary)]">github.com/ferastur3d/FreefallNexus</a>
+          </div>
+          <div class="flex items-center gap-4">
+            <button type="button" onclick="window.print()" class="hover:text-[var(--text)] cursor-pointer bg-transparent border-0 p-0 text-[0.8rem] text-[var(--text-muted)] no-print">
+              <span class="lang-es">Imprimir / PDF</span><span class="lang-en">Print / PDF</span>
+            </button>
+            <a href="#resumen" class="hover:text-[var(--accent)] no-underline text-[var(--text-secondary)]">
+              <span class="lang-es">↑ Subir</span><span class="lang-en">↑ Top</span>
+            </a>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Right Mini Outline Column -->
+    <aside class="right-toc">
+      <div class="right-toc-sticky">
+        <p class="text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3 pl-3">
+          <span class="lang-es">En esta página</span>
+          <span class="lang-en">On this page</span>
+        </p>
+        <nav id="right-toc-nav" class="space-y-1">
+          <a href="#resumen" class="toc-link active" data-section="resumen"><span class="lang-es">Resumen</span><span class="lang-en">Overview</span></a>
+          <a href="#funciones" class="toc-link" data-section="funciones"><span class="lang-es">Funciones</span><span class="lang-en">Features</span></a>
+          <a href="#instalacion" class="toc-link" data-section="instalacion"><span class="lang-es">Instalación</span><span class="lang-en">Installation</span></a>
+          <a href="#ia" class="toc-link" data-section="ia"><span class="lang-es">IA y cascadas</span><span class="lang-en">AI &amp; cascades</span></a>
+          <a href="#control" class="toc-link" data-section="control"><span class="lang-es">Control del PC</span><span class="lang-en">PC control</span></a>
+          <a href="#ejemplos" class="toc-link" data-section="ejemplos"><span class="lang-es">Ejemplos</span><span class="lang-en">Examples</span></a>
+          <a href="#proyectos" class="toc-link" data-section="proyectos"><span class="lang-es">Proyectos e IDE</span><span class="lang-en">Projects &amp; IDE</span></a>
+          <a href="#confirmacion" class="toc-link" data-section="confirmacion"><span class="lang-es">Confirmaciones</span><span class="lang-en">Confirmations</span></a>
+          <a href="#seguridad" class="toc-link" data-section="seguridad"><span class="lang-es">Seguridad</span><span class="lang-en">Security</span></a>
+          <a href="#galeria" class="toc-link" data-section="galeria"><span class="lang-es">Capturas (13)</span><span class="lang-en">Screenshots (13)</span></a>
+          <a href="#creditos" class="toc-link" data-section="creditos"><span class="lang-es">Créditos</span><span class="lang-en">Credits</span></a>
+        </nav>
+
+        <div class="mt-8 pl-3 pt-4 border-t border-[var(--border)] space-y-2 text-[0.77rem]">
+          <a href="https://github.com/ferastur3d/FreefallNexus/blob/main/docs/manual.html" target="_blank" rel="noopener noreferrer" class="block text-[var(--text-muted)] hover:text-[var(--accent)] no-underline">
+            <span class="lang-es">Ver en GitHub ↗</span>
+            <span class="lang-en">View on GitHub ↗</span>
+          </a>
+          <a href="https://github.com/ferastur3d/FreefallNexus/tree/main/docs/screenshots" target="_blank" rel="noopener noreferrer" class="block text-[var(--text-muted)] hover:text-[var(--accent)] no-underline">
+            <span class="lang-es">Carpeta screenshots ↗</span>
+            <span class="lang-en">Screenshots folder ↗</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Search Modal (Ctrl + K) -->
+  <div id="search-modal" class="overlay-modal" role="dialog" aria-modal="true" aria-label="Buscar en el manual">
+    <div class="w-full max-w-xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] overflow-hidden" style="box-shadow: var(--shadow-lg);">
+      <div class="flex items-center gap-3 px-4 h-14 border-b border-[var(--border)]">
+        <svg class="text-[var(--text-muted)] shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Buscar secciones, comandos (.bat), capturas, seguridad…"
+          class="flex-1 bg-transparent border-0 outline-none text-[0.95rem] text-[var(--text)] placeholder:text-[var(--text-muted)]"
+        />
+        <button id="search-close-btn" type="button" class="text-[0.72rem] font-mono-code px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] cursor-pointer">ESC</button>
+      </div>
+      <div id="search-results" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div id="lightbox-modal" class="overlay-modal" role="dialog" aria-modal="true" aria-label="Visor de capturas">
+    <div class="w-full max-w-6xl flex flex-col items-center gap-3">
+      <!-- Top bar -->
+      <div class="w-full flex items-center justify-between gap-3 text-slate-200 px-1">
+        <div class="min-w-0">
+          <p id="lightbox-title" class="text-[0.95rem] font-semibold truncate"></p>
+          <p id="lightbox-meta" class="text-[0.76rem] text-slate-400 font-mono-code truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="lightbox-zoom-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 cursor-pointer">100%</button>
+          <a id="lightbox-raw-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 no-underline">
+            <span class="lang-es">Original ↗</span><span class="lang-en">Raw ↗</span>
+          </a>
+          <button id="lightbox-close-btn" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer flex items-center justify-center" aria-label="Cerrar visor">✕</button>
+        </div>
+      </div>
+
+      <!-- Image container with prev / next -->
+      <div class="relative w-full flex items-center justify-center">
+        <button id="lightbox-prev-btn" type="button" class="absolute left-2 sm:left-4 z-10 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/20 text-white cursor-pointer flex items-center justify-center" aria-label="Anterior">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <div id="lightbox-img-wrap">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+
+        <button id="lightbox-next-btn" type="button" class="absolute right-2 sm:right-4 z-10 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/20 text-white cursor-pointer flex items-center justify-center" aria-label="Siguiente">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <p id="lightbox-desc" class="text-[0.83rem] text-slate-300 text-center max-w-2xl px-2"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RAW_BASE = 'https://raw.githubusercontent.com/ferastur3d/FreefallNexus/main/docs/screenshots/';
+
+      const SCREENSHOTS = [
+        {
+          file: 'panel.png',
+          cat: 'panel',
+          esTitle: 'Panel principal (ES)',
+          enTitle: 'Main dashboard (ES)',
+          esDesc: 'Vista central de Freefall Nexus en español con acceso directo al copiloto, operaciones, proyectos y herramientas del sistema.',
+          enDesc: 'Main Freefall Nexus dashboard in Spanish with quick access to the copilot, operations, projects and system utilities.'
+        },
+        {
+          file: 'panel-en.png',
+          cat: 'panel',
+          esTitle: 'Panel principal (EN)',
+          enTitle: 'Main dashboard (EN)',
+          esDesc: 'Versión en inglés de la pantalla principal de Freefall Nexus.',
+          enDesc: 'English interface of the Freefall Nexus main dashboard.'
+        },
+        {
+          file: 'ia-proveedores.png',
+          cat: 'ia',
+          esTitle: 'IA · proveedores y claves',
+          enTitle: 'AI · providers and keys',
+          esDesc: 'Gestión de claves API (Claude, Gemini, OpenAI, OpenRouter, etc.) y modelos locales (Ollama, LM Studio).',
+          enDesc: 'API key management (Claude, Gemini, OpenAI, OpenRouter, etc.) and local models (Ollama, LM Studio).'
+        },
+        {
+          file: 'ia-cascadas.png',
+          cat: 'ia',
+          esTitle: 'IA · cascadas por tipo',
+          enTitle: 'AI · cascades by type',
+          esDesc: 'Configuración del orden de prioridad y respaldo de modelos según cada tipo de tarea.',
+          enDesc: 'Model priority and fallback order configuration by task type.'
+        },
+        {
+          file: 'control-pc.png',
+          cat: 'control',
+          esTitle: 'Control del PC',
+          enTitle: 'PC control',
+          esDesc: 'Control de Windows mediante UI Automation, entrada real de ratón/teclado y vista remota en directo.',
+          enDesc: 'Windows UI Automation control, real mouse/keyboard input and live remote view.'
+        },
+        {
+          file: 'freefall.png',
+          cat: 'control',
+          esTitle: 'Motor Freefall',
+          enTitle: 'Freefall engine',
+          esDesc: 'Integración del fork de Freefall (Walid Boulanouar) en engine/. El modo real espera aprobación.',
+          enDesc: 'Integrated Freefall fork (Walid Boulanouar) in engine/. Live mode waits for approval.'
+        },
+        {
+          file: 'carpeta-sistema.png',
+          cat: 'control',
+          esTitle: 'Carpeta y sistema',
+          enTitle: 'System folder & tools',
+          esDesc: 'Consola, procesos, ventanas, archivos y capturas desde la misma aplicación local.',
+          enDesc: 'Console, processes, windows, files and screenshots from the local web app.'
+        },
+        {
+          file: 'operaciones.png',
+          cat: 'ejemplos',
+          esTitle: 'Operaciones',
+          enTitle: 'Operations',
+          esDesc: 'Seguimiento paso a paso de las acciones que encadena el copiloto.',
+          enDesc: 'Step-by-step tracking of actions chained by the copilot.'
+        },
+        {
+          file: 'resultados.png',
+          cat: 'ejemplos',
+          esTitle: 'Resultados',
+          enTitle: 'Results',
+          esDesc: 'Comprobación del estado y resultado obtenido tras cada petición.',
+          enDesc: 'Verification of the outcome after executing each prompt.'
+        },
+        {
+          file: 'proyectos.png',
+          cat: 'proyectos',
+          esTitle: 'Proyectos',
+          enTitle: 'Projects',
+          esDesc: 'Listado general del gestor de proyectos propio de Ferastur3D.',
+          enDesc: 'Overview of Ferastur3D’s built-in project manager.'
+        },
+        {
+          file: 'nuevo-proyecto.png',
+          cat: 'proyectos',
+          esTitle: 'Nuevo proyecto',
+          enTitle: 'New project',
+          esDesc: 'Formulario para registrar un nuevo proyecto local en Freefall Nexus.',
+          enDesc: 'Form to create and register a new local project in Freefall Nexus.'
+        },
+        {
+          file: 'ficha-proyecto.png',
+          cat: 'proyectos',
+          esTitle: 'Ficha de proyecto',
+          enTitle: 'Project sheet',
+          esDesc: 'Panel del proyecto con auditoría de código, tareas, notas, agentes e informes.',
+          enDesc: 'Project overview with code audit, tasks, notes, agents and reports.'
+        },
+        {
+          file: 'ide.png',
+          cat: 'proyectos',
+          esTitle: 'IDE con copias',
+          enTitle: 'IDE with backups',
+          esDesc: 'Explorador y editor de código integrado con copias de seguridad.',
+          enDesc: 'Built-in file explorer and code editor with automatic backups.'
+        }
+      ];
+
+      const html = document.documentElement;
+
+      function getLang() {
+        return html.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+      }
+
+      /* ─── THEME ─── */
+      const storedTheme = localStorage.getItem('fn_manual_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const initialTheme = storedTheme || (prefersDark ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+        if (theme === 'dark') {
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+        } else {
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+        }
+        try { localStorage.setItem('fn_manual_theme', theme); } catch (_) {}
+      }
+      applyTheme(initialTheme);
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ─── HERO PANEL SWITCHER (ES / EN) ─── */
+      let heroShotIdx = 0;
+      const heroBtnEs = document.getElementById('hero-shot-es');
+      const heroBtnEn = document.getElementById('hero-shot-en');
+      const heroImg = document.getElementById('hero-shot-img');
+      const heroTrigger = document.querySelector('#hero-shot-figure .js-lightbox-trigger');
+      const heroTitle = document.getElementById('hero-shot-title');
+      const heroDesc = document.getElementById('hero-shot-desc');
+      const heroFile = document.getElementById('hero-shot-file');
+
+      function setHeroShot(idx) {
+        heroShotIdx = idx;
+        const shot = SCREENSHOTS[idx];
+        const lang = getLang();
+        heroImg.src = 'screenshots/' + shot.file;
+        heroImg.dataset.raw = RAW_BASE + shot.file;
+        heroImg.alt = lang === 'en' ? shot.enTitle : shot.esTitle;
+        heroTrigger.dataset.shotIndex = String(idx);
+        heroTitle.textContent = lang === 'en' ? shot.enTitle : shot.esTitle;
+        heroDesc.textContent = lang === 'en' ? shot.enDesc : shot.esDesc;
+        heroFile.textContent = 'screenshots/' + shot.file;
+
+        [heroBtnEs, heroBtnEn].forEach((btn, i) => {
+          const active = i === idx;
+          btn.style.background = active ? 'var(--accent)' : 'transparent';
+          btn.style.color = active ? (html.getAttribute('data-theme') === 'dark' ? '#06131f' : '#ffffff') : 'var(--text-muted)';
+        });
+      }
+
+      heroBtnEs.addEventListener('click', () => setHeroShot(0));
+      heroBtnEn.addEventListener('click', () => setHeroShot(1));
+
+      /* ─── LANGUAGE SWITCHER ─── */
+      const storedLang = localStorage.getItem('fn_manual_lang') || 'es';
+
+      function applyLang(lang) {
+        html.setAttribute('data-lang', lang);
+        html.setAttribute('lang', lang);
+        document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+          const active = btn.dataset.setLang === lang;
+          btn.style.background = active ? 'var(--accent)' : 'transparent';
+          btn.style.color = active ? (html.getAttribute('data-theme') === 'dark' ? '#06131f' : '#ffffff') : 'var(--text-muted)';
+        });
+        document.getElementById('search-input').placeholder =
+          lang === 'en'
+            ? 'Search sections, scripts (.bat), screenshots, security…'
+            : 'Buscar secciones, comandos (.bat), capturas, seguridad…';
+        setHeroShot(lang === 'en' ? 1 : 0);
+        renderGallery(currentFilter);
+        renderSearch(document.getElementById('search-input').value);
+        try { localStorage.setItem('fn_manual_lang', lang); } catch (_) {}
+      }
+
+      document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLang(btn.dataset.setLang));
+      });
+
+      /* ─── GALLERY RENDERER (ALL 13 SCREENSHOTS) ─── */
+      let currentFilter = 'all';
+      const galleryGrid = document.getElementById('gallery-grid');
+
+      function renderGallery(filter) {
+        currentFilter = filter;
+        const lang = getLang();
+        const items = SCREENSHOTS
+          .map((shot, idx) => ({ shot, idx }))
+          .filter(({ shot }) => filter === 'all' || shot.cat === filter);
+
+        galleryGrid.innerHTML = items.map(({ shot, idx }) => {
+          const title = lang === 'en' ? shot.enTitle : shot.esTitle;
+          const desc = lang === 'en' ? shot.enDesc : shot.esDesc;
+          return `
+            <figure class="shot-figure">
+              <button type="button" class="shot-btn js-lightbox-trigger" data-shot-index="${idx}" aria-label="${title}">
+                <img
+                  src="screenshots/${shot.file}"
+                  data-raw="${RAW_BASE}${shot.file}"
+                  onerror="if(this.dataset.raw && this.src!==this.dataset.raw){this.src=this.dataset.raw;}"
+                  alt="${title}"
+                  loading="lazy"
+                />
+                <span class="shot-zoom-hint">${lang === 'en' ? 'Zoom' : 'Ampliar'}</span>
+              </button>
+              <figcaption class="shot-caption flex-col gap-1">
+                <div class="w-full flex items-center justify-between gap-2">
+                  <span class="text-[0.83rem] font-semibold text-[var(--text)] truncate">${title}</span>
+                  <code class="font-mono-code text-[0.67rem] text-[var(--text-muted)] shrink-0">${String(idx + 1).padStart(2, '0')}/13</code>
+                </div>
+                <p class="text-[0.75rem] text-[var(--text-muted)] line-clamp-2 m-0">${desc}</p>
+                <code class="font-mono-code text-[0.68rem] text-[var(--text-muted)] mt-0.5">${shot.file}</code>
+              </figcaption>
+            </figure>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          renderGallery(pill.dataset.filter);
+        });
+      });
+
+      /* ─── INITIALIZE LANG + GALLERY ─── */
+      applyLang(storedLang);
+
+      /* Also refresh accent text color when theme changes */
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        applyLang(getLang());
+      });
+
+      /* ─── MOBILE DRAWER ─── */
+      const desktopNav = document.getElementById('sidebar-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      mobileNav.innerHTML = desktopNav.innerHTML;
+
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+      function openDrawer() {
+        drawer.classList.add('open');
+        backdrop.classList.add('open');
+      }
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+      document.getElementById('mobile-drawer-close').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      mobileNav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) closeDrawer();
+      });
+
+      /* ─── COPY BUTTONS ─── */
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-copy], [data-copy-es]');
+        if (!btn) return;
+        const lang = getLang();
+        const text = btn.dataset.copy || (lang === 'en' ? btn.dataset.copyEn : btn.dataset.copyEs);
+        if (!text) return;
+
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+
+        const feedback = btn.querySelector('.copy-feedback') || btn;
+        const original = feedback.innerHTML;
+        btn.classList.add('copied');
+        feedback.textContent = lang === 'en' ? 'Copied!' : '¡Copiado!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          feedback.innerHTML = original;
+        }, 1600);
+      });
+
+      /* ─── INSTALLATION CHECKLIST PERSISTENCE ─── */
+      const checks = document.querySelectorAll('.step-check');
+      const progressText = document.getElementById('install-progress-text');
+
+      function updateChecklistProgress() {
+        let done = 0;
+        const state = {};
+        checks.forEach((cb) => {
+          state[cb.dataset.step] = cb.checked;
+          if (cb.checked) done += 1;
+        });
+        progressText.textContent = `${done} / ${checks.length}`;
+        try { localStorage.setItem('fn_manual_install_steps', JSON.stringify(state)); } catch (_) {}
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('fn_manual_install_steps') || '{}');
+        checks.forEach((cb) => {
+          if (saved[cb.dataset.step]) cb.checked = true;
+        });
+      } catch (_) {}
+      updateChecklistProgress();
+      checks.forEach((cb) => cb.addEventListener('change', updateChecklistProgress));
+
+      /* ─── LIGHTBOX VIEWER ─── */
+      let activeShotIndex = 0;
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxTitle = document.getElementById('lightbox-title');
+      const lightboxMeta = document.getElementById('lightbox-meta');
+      const lightboxDesc = document.getElementById('lightbox-desc');
+      const lightboxRawLink = document.getElementById('lightbox-raw-link');
+      const lightboxZoomBtn = document.getElementById('lightbox-zoom-btn');
+
+      function showLightbox(index) {
+        activeShotIndex = (index + SCREENSHOTS.length) % SCREENSHOTS.length;
+        const shot = SCREENSHOTS[activeShotIndex];
+        const lang = getLang();
+        const rel = 'screenshots/' + shot.file;
+        const raw = RAW_BASE + shot.file;
+
+        lightboxImg.classList.remove('zoomed');
+        lightboxZoomBtn.textContent = '100%';
+        lightboxImg.src = rel;
+        lightboxImg.onerror = function () {
+          if (this.src !== raw) this.src = raw;
+        };
+        lightboxImg.alt = lang === 'en' ? shot.enTitle : shot.esTitle;
+        lightboxTitle.textContent = lang === 'en' ? shot.enTitle : shot.esTitle;
+        lightboxMeta.textContent = `${activeShotIndex + 1} / ${SCREENSHOTS.length} · docs/screenshots/${shot.file}`;
+        lightboxDesc.textContent = lang === 'en' ? shot.enDesc : shot.esDesc;
+        lightboxRawLink.href = raw;
+        lightboxModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function toggleZoom() {
+        const isZoomed = lightboxImg.classList.toggle('zoomed');
+        lightboxZoomBtn.textContent = isZoomed ? (getLang() === 'en' ? 'Fit' : 'Ajustar') : '100%';
+      }
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('.js-lightbox-trigger');
+        if (!trigger) return;
+        const idx = parseInt(trigger.dataset.shotIndex, 10);
+        if (!Number.isNaN(idx)) showLightbox(idx);
+      });
+
+      document.getElementById('lightbox-close-btn').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-prev-btn').addEventListener('click', () => showLightbox(activeShotIndex - 1));
+      document.getElementById('lightbox-next-btn').addEventListener('click', () => showLightbox(activeShotIndex + 1));
+      lightboxZoomBtn.addEventListener('click', toggleZoom);
+      lightboxImg.addEventListener('click', toggleZoom);
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+
+      /* ─── SEARCH PALETTE (Ctrl+K / /) ─── */
+      const SEARCH_INDEX = [
+        { href: '#resumen', es: 'Resumen general — Freefall Nexus', en: 'Overview — Freefall Nexus', kw: 'freefall nexus walid boulanouar ferastur3d fastapi sqlite windows mit 8790' },
+        { href: '#funciones', es: 'Funciones principales', en: 'Features', kw: 'copiloto ia ui automation raton teclado control remoto consola procesos proyectos ide ollama lm studio claude gemini openai openrouter' },
+        { href: '#instalacion', es: 'Instalación paso a paso (Python, install.bat, start.bat)', en: 'Installation (Python, install.bat, start.bat)', kw: 'python 3.12 3.13 git clone install.bat install_voice.bat start.bat start_network.bat open_firewall.bat 127.0.0.1:8790 php xampp apache' },
+        { href: '#ia', es: 'Proveedores de IA y cascadas', en: 'AI providers & cascades', kw: 'api key claude gemini openai openrouter ollama lm studio ia-proveedores ia-cascadas' },
+        { href: '#control', es: 'Control del PC, Freefall y sistema', en: 'PC control, Freefall & system tools', kw: 'control-pc freefall carpeta-sistema ui automation remoto pantalla en directo engine/' },
+        { href: '#ejemplos', es: 'Ejemplos prácticos y resultados', en: 'Examples & results', kw: 'bloc de notas whatsapp disco c operaciones resultados notepad shopping list' },
+        { href: '#proyectos', es: 'Proyectos, ficha e IDE con copias', en: 'Projects, sheet & IDE with backups', kw: 'proyectos nuevo-proyecto ficha-proyecto ide codemirror auditoria tareas notas agentes informes' },
+        { href: '#confirmacion', es: 'Qué pide confirmación', en: 'What asks for confirmation', kw: 'scripts comandos borrar eliminar comprar pagar terminales live mode aprobacion' },
+        { href: '#seguridad', es: 'Seguridad y advertencias críticas', en: 'Security & critical notices', kw: 'data/ api keys banca correo http sin cifrar modo equipo team mode open_firewall start_network remoto sin registro' },
+        { href: '#galeria', es: 'Índice completo de capturas (13)', en: 'Complete screenshot index (13)', kw: 'panel panel-en screenshots imagenes png galeria' },
+        { href: '#creditos', es: 'Créditos y licencia MIT', en: 'Credits & MIT license', kw: 'ferastur3d fernando walid boulanouar javier lopez presa claude gemini jquery datatables codemirror mit license' }
+      ];
+
+      const searchModal = document.getElementById('search-modal');
+      const searchInput = document.getElementById('search-input');
+      const searchResults = document.getElementById('search-results');
+
+      function renderSearch(query) {
+        const lang = getLang();
+        const q = (query || '').trim().toLowerCase();
+        const matches = SEARCH_INDEX.filter((item) => {
+          if (!q) return true;
+          const haystack = (item.es + ' ' + item.en + ' ' + item.kw).toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const shotMatches = q
+          ? SCREENSHOTS
+              .map((shot, idx) => ({ shot, idx }))
+              .filter(({ shot }) =>
+                (shot.file + ' ' + shot.esTitle + ' ' + shot.enTitle + ' ' + shot.esDesc + ' ' + shot.enDesc)
+                  .toLowerCase()
+                  .includes(q)
+              )
+          : [];
+
+        if (matches.length === 0 && shotMatches.length === 0) {
+          searchResults.innerHTML = `<div class="p-6 text-center text-[0.86rem] text-[var(--text-muted)]">${lang === 'en' ? 'No matching sections or screenshots found.' : 'No se encontraron secciones ni capturas.'}</div>`;
+          return;
+        }
+
+        const sectionHtml = matches.map((item) => `
+          <a href="${item.href}" class="search-hit flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg no-underline text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors">
+            <span class="text-[0.88rem] font-medium">${lang === 'en' ? item.en : item.es}</span>
+            <span class="font-mono-code text-[0.72rem] text-[var(--text-muted)]">${item.href}</span>
+          </a>
+        `).join('');
+
+        const shotHtml = shotMatches.length > 0
+          ? `<div class="px-3 pt-2 pb-1 text-[0.68rem] font-semibold uppercase tracking-wider text-[var(--text-muted)] border-t border-[var(--border)] mt-1">${lang === 'en' ? 'Screenshots' : 'Capturas'}</div>` +
+            shotMatches.map(({ shot, idx }) => `
+              <button type="button" data-open-shot="${idx}" class="w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-transparent border-0 text-[var(--text)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors">
+                <span class="text-[0.85rem] font-medium truncate">${lang === 'en' ? shot.enTitle : shot.esTitle}</span>
+                <span class="font-mono-code text-[0.71rem] text-[var(--text-muted)] shrink-0">${shot.file}</span>
+              </button>
+            `).join('')
+          : '';
+
+        searchResults.innerHTML = sectionHtml + shotHtml;
+      }
+
+      function openSearch() {
+        searchModal.classList.add('open');
+        searchInput.value = '';
+        renderSearch('');
+        setTimeout(() => searchInput.focus(), 20);
+      }
+      function closeSearch() {
+        searchModal.classList.remove('open');
+      }
+
+      document.getElementById('open-search-btn').addEventListener('click', openSearch);
+      document.getElementById('open-search-btn-mobile').addEventListener('click', openSearch);
+      document.getElementById('search-close-btn').addEventListener('click', closeSearch);
+      searchInput.addEventListener('input', (e) => renderSearch(e.target.value));
+      searchModal.addEventListener('click', (e) => {
+        if (e.target === searchModal) closeSearch();
+      });
+      searchResults.addEventListener('click', (e) => {
+        const shotBtn = e.target.closest('[data-open-shot]');
+        if (shotBtn) {
+          closeSearch();
+          showLightbox(parseInt(shotBtn.dataset.openShot, 10));
+          return;
+        }
+        if (e.target.closest('a')) closeSearch();
+      });
+
+      /* ─── KEYBOARD SHORTCUTS ─── */
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (searchModal.classList.contains('open')) closeSearch();
+          else openSearch();
+        } else if (e.key === 'Escape') {
+          closeSearch();
+          closeLightbox();
+          closeDrawer();
+        } else if (lightboxModal.classList.contains('open')) {
+          if (e.key === 'ArrowRight') showLightbox(activeShotIndex + 1);
+          if (e.key === 'ArrowLeft') showLightbox(activeShotIndex - 1);
+        }
+      });
+
+      /* ─── READING PROGRESS & SCROLLSPY ─── */
+      const progressBar = document.getElementById('reading-progress');
+      const sections = Array.from(document.querySelectorAll('main section[id]'));
+      const navLinks = Array.from(document.querySelectorAll('.nav-link, .toc-link'));
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progressBar.style.width = Math.min(100, (scrollTop / maxScroll) * 100) + '%';
+
+        let currentId = sections[0]?.id || '';
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= 130) currentId = sec.id;
+        }
+        navLinks.forEach((link) => {
+          link.classList.toggle('active', link.dataset.section === currentId);
+        });
+      }
+
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+</body>
+</html>
